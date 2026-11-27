@@ -3,10 +3,10 @@ from pydantic_settings import BaseSettings
 from typing import List
 
 class Settings(BaseSettings):
-    HOST: str = "127.0.0.1"
+    HOST: str = "0.0.0.0"
     PORT: int = 8000
     BACKEND_URL: str = "http://localhost:8000"
-    ALLOWED_ORIGINS: str = "http://localhost:8000,http://localhost:5173,chrome-extension://*"
+    ALLOWED_ORIGINS: str = "http://localhost:8000,http://localhost:5173,chrome-extension://*,https://*.onrender.com"
     
     # Storage
     SQLITE_DB_PATH: str = "./backend/data/kairo.db"

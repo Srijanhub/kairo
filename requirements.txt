@@ -5,6 +5,7 @@ langchain-core
 langchain-google-genai
 langchain-groq
 pydantic>=2.0.0
+pydantic-settings
 
 # API & Streaming
 fastapi
