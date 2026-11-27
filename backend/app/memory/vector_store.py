@@ -1,13 +1,25 @@
 import os
-import chromadb
 from typing import List, Dict, Any, Optional
+import pydantic
+try:
+    from pydantic.v1 import BaseSettings
+    pydantic.BaseSettings = BaseSettings
+except Exception:
+    pass
+import chromadb
 from backend.app.config import settings
 
 class VectorStoreManager:
     def __init__(self, persist_dir: Optional[str] = None):
         self.persist_dir = persist_dir or settings.CHROMA_PERSIST_DIR
         os.makedirs(self.persist_dir, exist_ok=True)
-        self.client = chromadb.PersistentClient(path=self.persist_dir)
+        if hasattr(chromadb, "PersistentClient"):
+            self.client = chromadb.PersistentClient(path=self.persist_dir)
+        else:
+            self.client = chromadb.Client(chromadb.config.Settings(
+                chroma_db_impl="duckdb+parquet",
+                persist_directory=self.persist_dir
+            ))
         
         # Initialize standard collections
         self.past_threads = self.client.get_or_create_collection(

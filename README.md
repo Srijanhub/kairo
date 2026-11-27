@@ -78,13 +78,31 @@
 
 ---
 
-## 🚀 Quickstart & Setup Guide
+## 🚀 Quickstart & One-Click Installation
 
-### 1. Prerequisites
+### ⚡ Option 1: Instant Browser Install (No Cloning Needed!)
+
+Want to run the extension immediately without cloning or installing dependencies?
+
+1. Open the included **[index.html](file:///Users/trideep/kairo/index.html)** in any browser (or start the backend and visit `http://127.0.0.1:8000`).
+2. Click the big **"Download Kairo Extension (.zip)"** button to download `kairo-extension.zip`.
+3. Unzip `kairo-extension.zip` on your computer (this creates the `kairo-extension` folder).
+4. Open Google Chrome and go to `chrome://extensions/`.
+5. Toggle **Developer mode** to **ON** in the top-right corner.
+6. Click **Load unpacked** in the top-left and select the unzipped `kairo-extension` folder.
+7. Open Gmail (`mail.google.com`) or test on the offline demo inbox (`extension/public/demo.html`)!
+
+---
+
+### 💻 Option 2: Full Developer & Backend Setup
+
+For running local LLMs (Gemini / Groq), SQLite persistence, and LangGraph multi-agent DAG execution:
+
+#### 1. Prerequisites
 - **Python 3.11+**
 - **Google Chrome** (or Chromium-based browser)
 
-### 2. Backend Setup
+#### 2. Backend Setup
 ```bash
 # 1. Clone repository
 git clone https://github.com/Trideep091/kairo.git
@@ -107,7 +125,7 @@ PYTHONPATH=. python3 backend/scripts/ingest_fixtures.py
 # 6. Start the FastAPI server
 PYTHONPATH=. python3 backend/app/main.py
 ```
-*The backend starts at `http://127.0.0.1:8000` with CORS restricted to Chrome Extensions and localhost.*
+*The backend starts at `http://127.0.0.1:8000`. Visiting `http://127.0.0.1:8000/` opens the extension download & management page.*
 
 ---
 
@@ -122,10 +140,10 @@ You can load either the uncompressed folder or the pre-packaged zip archive:
 4. Select the `kairo/extension` directory from your cloned repository.
 5. The **Kairo** extension icon will now appear in your browser toolbar!
 
-#### Option B: Packaged Zip (`extension.zip`)
-1. In the repository root, `extension.zip` is ready for distribution.
-2. Unzip `extension.zip` to any folder or load directly if your browser supports zip installation.
-3. To rebuild `extension.zip` anytime:
+#### Option B: Packaged Zip (`kairo-extension.zip`)
+1. In the repository root, `kairo-extension.zip` (and `extension.zip`) is ready for distribution.
+2. Unzip `kairo-extension.zip` to any folder and load it via **Load unpacked** in `chrome://extensions/`.
+3. To rebuild the distribution package and refresh the download webpage anytime:
    ```bash
    python3 backend/scripts/package_extension.py
    ```
