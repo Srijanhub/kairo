@@ -8,36 +8,487 @@
       --bg-dark: #071a1b;
       --bg-panel: #0d282a;
       --bg-card: #113437;
+      --bg-card-hover: #153e42;
       --border: #1a4448;
+      --border-accent: rgba(245, 158, 11, 0.4);
       --text-silver: #cbd5e1;
+      --text-muted: #849ca0;
       --accent-gold: #f59e0b;
+      --accent-gold-hover: #fbbf24;
+      --accent-glow: rgba(245, 158, 11, 0.25);
+      --success: #10b981;
+      --danger: #ef4444;
+      --info: #38bdf8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background: var(--bg-dark);
       color: var(--text-silver);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding: 16px;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
-    .header {
+    header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding-bottom: 12px;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 15px;
+      color: #ffffff;
+    }
+    .brand img { width: 22px; height: 22px; }
+    .status-pill {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 6px var(--success);
+    }
+    /* Tabs Navigation */
+    .tabs-nav {
+      display: flex;
+      background: var(--bg-panel);
       border-bottom: 1px solid var(--border);
+      padding: 0 12px;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .tab-btn {
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover {
+      color: var(--text-silver);
+    }
+    .tab-btn.active {
+      color: var(--accent-gold);
+      border-bottom-color: var(--accent-gold);
+    }
+    .tab-badge {
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--accent-gold);
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 8px;
+      font-weight: 700;
+    }
+
+    /* Content Area */
+    .tab-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Hero Agent Trace Styles */
+    .trace-hero-header {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
       margin-bottom: 16px;
     }
-    .header img { width: 28px; height: 28px; }
-    .header h2 { font-size: 16px; color: #ffffff; }
+    .trace-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+    .trace-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .timeline {
+      position: relative;
+      padding-left: 20px;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: 6px;
+      bottom: 6px;
+      width: 2px;
+      background: var(--border);
+    }
+    .trace-node {
+      position: relative;
+      margin-bottom: 16px;
+      animation: fadeIn 0.3s ease;
+    }
+    .trace-dot {
+      position: absolute;
+      left: -20px;
+      top: 3px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--bg-panel);
+      border: 2px solid var(--accent-gold);
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+    .trace-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      transition: all 0.2s;
+    }
+    .trace-card:hover {
+      border-color: var(--border-accent);
+      background: var(--bg-card);
+    }
+    .trace-agent {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .trace-action {
+      font-size: 12px;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+    .trace-pill {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-silver);
+      margin-top: 4px;
+    }
+    .trace-pill.highlight {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+      background: rgba(245, 158, 11, 0.1);
+    }
+    .trace-pill.danger {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    /* Approval Card Styles */
+    .approval-container {
+      background: var(--bg-panel);
+      border: 1px solid var(--accent-gold);
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+    .approval-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .approval-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .score-badge {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid var(--success);
+      color: var(--success);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 12px;
+    }
+    .conflict-banner {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid var(--accent-gold);
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 14px;
+      font-size: 12px;
+    }
+    .conflict-banner b { color: var(--accent-gold); }
+    .draft-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .draft-textarea {
+      width: 100%;
+      min-height: 120px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13.5px;
+      line-height: 1.5;
+      resize: vertical;
+      margin-bottom: 14px;
+    }
+    .draft-textarea:focus {
+      outline: none;
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+    }
+    .btn {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .btn-approve {
+      background: var(--accent-gold);
+      color: #071a1b;
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+    .btn-approve:hover {
+      background: var(--accent-gold-hover);
+      transform: translateY(-1px);
+    }
+    .btn-reject {
+      background: var(--bg-card);
+      color: var(--danger);
+      border: 1px solid var(--danger);
+    }
+    .btn-reject:hover {
+      background: rgba(239, 68, 68, 0.15);
+    }
+
+    /* Inbox List Styles */
+    .inbox-item {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .inbox-item:hover {
+      border-color: var(--accent-gold);
+      background: var(--bg-card);
+      transform: translateX(2px);
+    }
+    .inbox-item.active {
+      border-color: var(--accent-gold);
+      background: var(--bg-card);
+    }
+    .inbox-top {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .inbox-sender {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .inbox-subject {
+      font-size: 13px;
+      color: var(--text-silver);
+      margin-bottom: 6px;
+    }
+    .inbox-snippet {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Followups List Styles */
+    .task-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .task-card.overdue {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.05);
+    }
+    .task-desc {
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+    .task-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
   </style>
 </head>
 <body>
-  <div class="header">
-    <img src="icons/icon48.png" alt="Kairo">
-    <h2>Kairo Executive Assistant</h2>
+  <header>
+    <div class="brand">
+      <img src="icons/icon32.png" alt="Kairo">
+      <span>Kairo Executive</span>
+    </div>
+    <div class="status-pill">
+      <span class="status-dot"></span>
+      <span id="header-status">Online</span>
+    </div>
+  </header>
+
+  <nav class="tabs-nav">
+    <button class="tab-btn active" data-tab="trace">
+      <span>⚡ Live Trace</span>
+    </button>
+    <button class="tab-btn" data-tab="approval">
+      <span>🛡️ Approval Gate</span>
+      <span class="tab-badge" id="approval-badge" style="display: none;">1</span>
+    </button>
+    <button class="tab-btn" data-tab="inbox">
+      <span>📥 Inbox Queue</span>
+    </button>
+    <button class="tab-btn" data-tab="followups">
+      <span>⏰ Follow-ups</span>
+    </button>
+  </nav>
+
+  <!-- TAB 1: LIVE AGENT TRACE (THE JUDGE DEMO EXPERIENCE) -->
+  <div id="tab-trace" class="tab-content active">
+    <div class="trace-hero-header">
+      <div class="trace-title" id="active-email-subject">Urgent: Q4 Board Review reschedule & slide deck review</div>
+      <div class="trace-meta">Sender: <b style="color: #fff;" id="active-email-sender">Sarah Jenkins (Vanguard Ventures)</b></div>
+      <div style="margin-top: 8px;">
+        <button class="btn btn-approve" id="analyze-btn" style="padding: 6px 12px; font-size: 12px; width: auto;">
+          ⚡ Run Multi-Agent DAG
+        </button>
+      </div>
+    </div>
+
+    <div class="timeline" id="timeline-container">
+      <div class="trace-node">
+        <div class="trace-dot"></div>
+        <div class="trace-card">
+          <div class="trace-agent">Supervisor (Orchestrator) <span>DAG Init</span></div>
+          <div class="trace-action">Awaiting email ingestion trigger... Click "Run Multi-Agent DAG" to start stream.</div>
+        </div>
+      </div>
+    </div>
   </div>
-  <div id="app-root">
-    <p style="color: var(--accent-gold); font-size: 13px;">⚡ Extension shell loaded successfully.</p>
+
+  <!-- TAB 2: APPROVAL GATE CARD -->
+  <div id="tab-approval" class="tab-content">
+    <div class="approval-container">
+      <div class="approval-header">
+        <div class="approval-title">Code-Enforced Human Approval</div>
+        <span class="score-badge" id="critic-score-badge">Critic Score: 100/100</span>
+      </div>
+
+      <div class="conflict-banner" id="conflict-alert-box">
+        <b>⚠️ Calendar Hold Resolved:</b> Detected Thursday 2:00 PM conflict with Executive 1:1. Autonomous re-plan counter-proposed <b>Friday at 10:00 AM</b>.
+      </div>
+
+      <div class="draft-label">
+        <span>Staged Executive Reply (Unslop Compliant)</span>
+        <span style="color: var(--accent-gold); font-size: 11px;">2-4 Sentences · No Fluff</span>
+      </div>
+
+      <textarea class="draft-textarea" id="approval-draft-input">Sarah,
+
+I have a scheduling conflict Thursday at 2:00 PM, but I can do Friday at 10:00 AM. I've reviewed the draft pitch deck and confirmed our Q4 net retention rate is locked in at 118% well before Wednesday 5 PM.
+
+Best,
+Alex</textarea>
+
+      <div class="btn-row">
+        <button class="btn btn-approve" id="approve-send-btn">
+          ✨ Approve & Send Email
+        </button>
+        <button class="btn btn-reject" id="reject-btn">
+          Discard
+        </button>
+      </div>
+
+      <div id="approval-status-msg" style="margin-top: 10px; font-size: 12px; text-align: center; display: none;"></div>
+    </div>
   </div>
+
+  <!-- TAB 3: INBOX QUEUE -->
+  <div id="tab-inbox" class="tab-content">
+    <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
+      Showing 40 Curated Synthetic Emails sorted by Priority:
+    </div>
+    <div id="inbox-list-container">Loading emails...</div>
+  </div>
+
+  <!-- TAB 4: FOLLOW-UPS -->
+  <div id="tab-followups" class="tab-content">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+      <span style="font-size: 13px; font-weight: 700; color: #fff;">Tracked Obligations (APScheduler)</span>
+      <button id="refresh-followups-btn" style="background: none; border: 1px solid var(--border); color: var(--accent-gold); padding: 3px 8px; border-radius: 4px; font-size: 11px; cursor: pointer;">Refresh</button>
+    </div>
+    <div id="followups-list-container">Loading follow-ups...</div>
+  </div>
+
+  <script src="sidepanel.js"></script>
 </body>
 </html>
