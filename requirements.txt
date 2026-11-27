@@ -1,5 +1,6 @@
 # Core Multi-Agent & Orchestration
 langgraph
+langgraph-checkpoint-sqlite
 langchain-core
 langchain-google-genai
 langchain-groq
@@ -10,6 +11,7 @@ fastapi
 uvicorn[standard]
 sse-starlette
 python-dotenv
+apscheduler
 
 # Storage & Memory
 chromadb
