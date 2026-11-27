@@ -104,6 +104,44 @@ async def serve_demo_page():
         return HTMLResponse(content=DEMO_HTML.read_text(encoding="utf-8"))
     raise HTTPException(status_code=404, detail="Demo page not found.")
 
+@app.get("/privacy", response_class=HTMLResponse)
+async def serve_privacy_page():
+    """Public Privacy Policy required for Google OAuth verification."""
+    return HTMLResponse(content="""<!DOCTYPE html>
+<html>
+<head><title>Kairo - Privacy Policy</title><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>body{font-family:system-ui,-apple-system,sans-serif;background:#080a0d;color:#d8dde6;max-width:800px;margin:40px auto;padding:0 20px;line-height:1.6;}h1,h2{color:#fff;}a{color:#c59b27;}</style></head>
+<body>
+<h1>Kairo Privacy Policy</h1>
+<p><strong>Effective Date:</strong> November 28, 2026</p>
+<h2>1. Data Collection & Usage</h2>
+<p>Kairo operates as an autonomous executive email assistant. When you connect your Google Account, Kairo accesses Gmail messages and Google Calendar data exclusively to execute email categorization, draft responses, and resolve calendar conflicts on your behalf.</p>
+<h2>2. Data Storage & Telemetry</h2>
+<p>Zero telemetry is sold or transmitted to third parties. Tokens and embeddings are stored securely and utilized solely to provide email assistance services.</p>
+<h2>3. Human-in-the-Loop Safeguards</h2>
+<p>No outbound email transmission is executed without explicit user confirmation.</p>
+<h2>4. Contact</h2>
+<p>For questions or data deletion requests, contact: <a href="mailto:onlinesrijanhalder@gmail.com">onlinesrijanhalder@gmail.com</a>.</p>
+</body>
+</html>""")
+
+@app.get("/terms", response_class=HTMLResponse)
+async def serve_terms_page():
+    """Public Terms of Service required for Google OAuth verification."""
+    return HTMLResponse(content="""<!DOCTYPE html>
+<html>
+<head><title>Kairo - Terms of Service</title><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>body{font-family:system-ui,-apple-system,sans-serif;background:#080a0d;color:#d8dde6;max-width:800px;margin:40px auto;padding:0 20px;line-height:1.6;}h1,h2{color:#fff;}a{color:#c59b27;}</style></head>
+<body>
+<h1>Kairo Terms of Service</h1>
+<p><strong>Effective Date:</strong> November 28, 2026</p>
+<h2>1. Acceptance of Terms</h2>
+<p>By connecting your account or installing the Kairo extension, you agree to these Terms of Service.</p>
+<h2>2. Service Description</h2>
+<p>Kairo provides multi-agent email triage, retrieval augmented generation, and calendar assistance. The software is provided as-is under the MIT open-source license.</p>
+<h2>3. User Responsibility</h2>
+<p>Users retain full control and ultimate responsibility for approving all outbound email communications dispatched through the Kairo approval gate.</p>
+</body>
+</html>""")
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run("backend.app.main:app", host=settings.HOST, port=settings.PORT, reload=True)
