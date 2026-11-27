@@ -80,17 +80,46 @@
 
 ## 🚀 Quickstart & One-Click Installation
 
+### 🌐 Live Cloud Deployment
+Kairo's production multi-agent backend is live on Render:
+- **Cloud Backend API**: `https://kairo-wy6s.onrender.com`
+- **Interactive OpenAPI Specification**: `https://kairo-wy6s.onrender.com/docs`
+- **Cloud Health Interrogation**: `https://kairo-wy6s.onrender.com/api/health`
+
+---
+
+### 🔑 Google Workspace OAuth & Unverified App Notice
+
+When connecting your Google Workspace account for live Gmail & Google Calendar synchronization:
+
+> [!IMPORTANT]
+> **"Google hasn’t verified this app" is Expected & Safe:**
+> Because Kairo is an open-source development project requesting sensitive Gmail (`gmail.modify`) and Google Calendar (`calendar`) scopes, Google displays a standard unverified app warning screen on first login.
+
+#### How to Proceed Through the Google Sign-in Screen:
+1. Click **`🔑 Connect Google`** in the Kairo extension side panel or options.
+2. Choose your Google Account.
+3. When you see **"Google hasn’t verified this app"**:
+   - Click **`Advanced`** (small link in the bottom-left corner).
+   - Click **`Go to kairo-wy6s.onrender.com (unsafe)`** (or your local domain).
+   - Check the permission boxes and click **`Continue`**.
+4. You will see the green **"✓ Connected to Google"** success confirmation, and your real Gmail messages will automatically sync!
+
+*(Alternative: If you prefer not to connect your personal Google Account, click **⚡ Connect Demo Account (Instant)** to test all 9 multi-agent behaviors instantly using a simulated executive persona).*
+
+---
+
 ### ⚡ Option 1: Instant Browser Install (No Cloning Needed!)
 
 Want to run the extension immediately without cloning or installing dependencies?
 
-1. Open the included **[index.html](file:///Users/trideep/kairo/index.html)** in any browser (or start the backend and visit `http://127.0.0.1:8000`).
-2. Click the big **"Download Kairo Extension (.zip)"** button to download `kairo-extension.zip`.
+1. Visit the live deployment website at **[https://kairo-wy6s.onrender.com](https://kairo-wy6s.onrender.com)** (or open `index.html` locally).
+2. Click the **"DOWNLOAD EXTENSION PACKAGE [ZIP]"** button to download `kairo-extension.zip`.
 3. Unzip `kairo-extension.zip` on your computer (this creates the `kairo-extension` folder).
 4. Open Google Chrome and go to `chrome://extensions/`.
 5. Toggle **Developer mode** to **ON** in the top-right corner.
 6. Click **Load unpacked** in the top-left and select the unzipped `kairo-extension` folder.
-7. Open Gmail (`mail.google.com`) or test on the offline demo inbox (`extension/public/demo.html`)!
+7. Open Gmail (`mail.google.com`) or test on the offline demo inbox (`extension/public/demo.html`)! The extension comes pre-configured to connect directly to the live Render cloud backend.
 
 ---
 
