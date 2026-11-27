@@ -4,7 +4,7 @@
  * real-time multi-agent trace rendering, and Human-in-the-Loop approval gate.
  */
 
-const DEFAULT_URL = "http://127.0.0.1:8000";
+const DEFAULT_URL = "https://kairo-wy6s.onrender.com";
 let activeBackendUrl = DEFAULT_URL;
 
 let currentActiveEmail = {

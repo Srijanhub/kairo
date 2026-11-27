@@ -838,20 +838,20 @@ def generate_index_html():
       const subtext = document.getElementById("status-subtext");
       const demoLink = document.getElementById("demo-link");
 
-      heading.innerText = "Checking backend...";
-      subtext.innerText = "Connecting to http://127.0.0.1:8000/api/health";
+      heading.innerText = "Checking cloud backend...";
+      subtext.innerText = "Connecting to https://kairo-wy6s.onrender.com/api/health";
 
       if (window.location.protocol === "file:") {{
         demoLink.href = "extension/public/demo.html";
       }}
 
       try {{
-        const res = await fetch("http://127.0.0.1:8000/api/health", {{ cache: "no-store" }});
+        const res = await fetch("https://kairo-wy6s.onrender.com/api/health", {{ cache: "no-store" }});
         if (res.ok) {{
           const data = await res.json();
           indicator.className = "status-indicator online";
-          heading.innerText = "Local Backend Active (http://127.0.0.1:8000)";
-          subtext.innerText = `Models: ${{data.models.primary}} (Primary), ${{data.models.fast}} (Fast). LangGraph engine online.`;
+          heading.innerText = "Cloud Backend Online (Render)";
+          subtext.innerText = `Models: ${{data.models.primary}} (Primary), ${{data.models.fast}} (Fast). LangGraph multi-agent engine ready.`;
           return;
         }}
       }} catch (e) {{
@@ -859,8 +859,8 @@ def generate_index_html():
       }}
 
       indicator.className = "status-indicator";
-      heading.innerText = "Local Backend Offline (Optional)";
-      subtext.innerText = "Run: python3 backend/app/main.py to activate live agent loops, or test extension in offline demo mode.";
+      heading.innerText = "Cloud Backend Waking Up...";
+      subtext.innerText = "Free instances wake up automatically in ~30 seconds when called.";
     }}
 
     checkBackendHealth();

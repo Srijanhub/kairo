@@ -150,7 +150,7 @@
       <div class="field-group">
         <label for="backend-url">Agent Backend Endpoint URL</label>
         <p class="desc">Local FastAPI server exposing LangGraph multi-agent orchestration and ChromaDB memory.</p>
-        <input type="text" id="backend-url" value="http://127.0.0.1:8000">
+        <input type="text" id="backend-url" value="https://kairo-wy6s.onrender.com">
       </div>
       <div class="btn-row">
         <button class="btn btn-secondary" id="test-btn">Test Connection</button>
@@ -199,7 +199,7 @@
     async function loadSettings() {
       const { kairo_settings } = await chrome.storage.local.get("kairo_settings");
       if (kairo_settings) {
-        document.getElementById("backend-url").value = kairo_settings.backendUrl || "http://127.0.0.1:8000";
+        document.getElementById("backend-url").value = kairo_settings.backendUrl || "https://kairo-wy6s.onrender.com";
         document.getElementById("mode-select").value = kairo_settings.demoMode ? "demo" : "live";
         document.getElementById("signoff-input").value = kairo_settings.signoff || "Best, Alex";
         document.getElementById("max-sentences").value = kairo_settings.maxSentences || "4";

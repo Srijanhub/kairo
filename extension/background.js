@@ -5,8 +5,8 @@
  */
 
 const DEFAULT_SETTINGS = {
-  backendUrl: "http://127.0.0.1:8000",
-  demoMode: true,
+  backendUrl: "https://kairo-wy6s.onrender.com",
+  demoMode: false,
   autoTriage: true,
   checkIntervalMinutes: 5
 };
@@ -37,7 +37,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm.name === "kairo_followup_check") {
     console.log("[Kairo Service Worker] Running periodic overdue check alarm...");
     const { kairo_settings } = await chrome.storage.local.get("kairo_settings");
-    const backendUrl = (kairo_settings && kairo_settings.backendUrl) || "http://127.0.0.1:8000";
+    const backendUrl = (kairo_settings && kairo_settings.backendUrl) || "https://kairo-wy6s.onrender.com";
 
     try {
       const response = await fetch(`${backendUrl}/api/followups`);

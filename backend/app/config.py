@@ -5,8 +5,8 @@ from typing import List
 class Settings(BaseSettings):
     HOST: str = "0.0.0.0"
     PORT: int = 8000
-    BACKEND_URL: str = "http://localhost:8000"
-    ALLOWED_ORIGINS: str = "http://localhost:8000,http://localhost:5173,chrome-extension://*,https://*.onrender.com"
+    BACKEND_URL: str = "https://kairo-wy6s.onrender.com"
+    ALLOWED_ORIGINS: str = "http://localhost:8000,http://localhost:5173,chrome-extension://*,https://kairo-wy6s.onrender.com,https://*.onrender.com"
     
     # Storage
     SQLITE_DB_PATH: str = "./backend/data/kairo.db"
@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     # Google OAuth & Workspace Settings
     GOOGLE_CLIENT_ID: str = ""
     GOOGLE_CLIENT_SECRET: str = ""
-    GOOGLE_REDIRECT_URI: str = "http://localhost:8000/api/auth/callback"
+    GOOGLE_REDIRECT_URI: str = "https://kairo-wy6s.onrender.com/api/auth/callback"
     
     # LLM Settings
     GEMINI_API_KEY: str = ""
