@@ -344,7 +344,7 @@ def google_login(redirect: bool = True):
                         <li>Create an <strong>OAuth Client ID</strong> (Web application).</li>
                         <li>Add Authorized Redirect URI:</li>
                     </ol>
-                    <div class="code-box">http://localhost:8000/api/auth/callback</div>
+                    <div class="code-box">{settings.GOOGLE_REDIRECT_URI}</div>
 
                     <form action="/api/auth/google/save-credentials" method="POST">
                         <div class="form-group">
