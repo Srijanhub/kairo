@@ -11,7 +11,7 @@
 
 ---
 
-[![Architecture diagram of trideep091/kairo](https://gitdiagram.com/trideep091/kairo/diagram.png)](https://gitdiagram.com/trideep091/kairo?utm_source=readme&utm_medium=picture)
+[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/trideep091/kairo?utm_source=readme&utm_medium=badge)
 
 ----
 
