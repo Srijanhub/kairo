@@ -1,40 +1,96 @@
 # Kairo (カイロ) — Autonomous Email Executive Assistant
 
 > *"Acts at the right moment."*  
-> An autonomous, multi-agent AI email management executive assistant for Gmail. Kairo ingests emails, dynamically plans actions, extracts obligations and deadlines, resolves calendar conflicts, drafts human-sounding replies, and **never sends anything without explicit human approval**.
+> **Inbox Zero without cognitive overload.** Kairo is an autonomous, multi-agent AI executive assistant embedded directly inside Gmail. Kairo ingests incoming emails, dynamically plans multi-step execution graphs, decomposes complex requests into tracked commitments with deadlines, conducts agentic RAG with self-correcting query rewrites, resolves calendar conflicts via MCP tools, crafts natural un-slopped replies matching your voice, and **physically never dispatches an email without explicit human approval**.
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](https://opensource.org/licenses/MIT)
+[![Python: 3.11+](https://img.shields.io/badge/Python-3.11+-0d282a.svg)](https://python.org)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-113437.svg)](https://fastapi.tiangolo.com)
+[![LangGraph](https://img.shields.io/badge/LangGraph-StateGraph-f59e0b.svg)](https://github.com/langchain-ai/langgraph)
+[![Chrome MV3](https://img.shields.io/badge/Chrome-Manifest_V3-2dd4bf.svg)](https://developer.chrome.com/docs/extensions/mv3/)
 
 ---
 
-## 🎯 Core Features & Agentic Behaviors
+## 🎯 The 9 Agentic Behaviors Demonstrated
 
-1. **Dynamic Execution DAG per Email**: The Supervisor agent assesses email complexity. Non-actionable newsletters and cold spam are routed straight to archive; high-priority inquiries trigger a full multi-agent DAG.
-2. **Task & Deadline Extraction**: Decomposes multi-request emails into tracked atomic action items with ISO-8601 normalized deadlines for both user and sender.
-3. **Agentic RAG with Self-Correction**: Searches historical email threads, corporate docs, and policies in ChromaDB. Automatically rewrites queries with expanded keywords if retrieval similarity falls below threshold.
-4. **Calendar Conflict Resolution (MCP)**: Detects calendar holds via standardized tool calls. If a conflict exists (e.g. Thursday 2:00 PM), autonomously re-plans and counter-proposes open slots (e.g. Friday 10:00 AM).
-5. **Natural Tone with Unslop Engine**: Integrates anti-slop guidelines (`heydamir/unslop`) to strictly ban AI clichés (*"I hope this email finds you well"*, *"delighted to assist"*, *"furthermore"*). Delivers crisp 2–4 sentence executive replies matching the user's authentic voice.
-6. **Critic Reflection Loop (Capped at 2 Rounds)**: A dedicated Critic agent scores drafts 0–100 against brevity, tone, and commitment guardrails, sending targeted critique back to the Drafter.
-7. **Code-Enforced Human Approval Gate**: Built directly into LangGraph using `interrupt()` and checkpoint persistence. Outbound sending physically requires a cryptographically verified approval token bound to the exact draft hash.
-8. **Dual Memory**: Short-term state in LangGraph checkpoints; long-term episodic memory in ChromaDB + SQLite.
-
----
-
-## 🏗️ Architecture
-
-- **Extension (MV3)**: Vite + TypeScript + React + Tailwind CSS + Lucide. Runs side panel (`chrome.sidePanel`), popup status, and defensive content scripts on `mail.google.com`. Holds **zero LLM API keys**.
-- **Backend (Python)**: FastAPI + LangGraph + ChromaDB + SQLite. Runs locally on free-tier models (Gemini 2.0 Flash & Groq Llama-3.3-70B).
+| # | Behavior | How Kairo Executes It |
+|---|---|---|
+| **1** | **Dynamic DAG Planning per Email** | The `Supervisor` agent evaluates email urgency and complexity. Cold marketing and newsletters bypass heavy processing; complex executive requests trigger an orchestrated multi-agent DAG. |
+| **2** | **Granular Task & Deadline Extraction** | Decomposes multi-part emails into atomic obligations categorized by owner (`user` vs `sender`) with ISO-8601 normalized deadlines. |
+| **3** | **Agentic RAG with Self-Correction** | Queries local ChromaDB for company policies and past thread contexts. If similarity is under threshold (`< 0.8`), the agent rewrites its search query with expanded domain keywords and executes a second retrieval pass. |
+| **4** | **MCP Calendar Conflict Resolution** | Standardized calendar tool checks candidate meeting slots. If a conflict is discovered (e.g., requested Thursday 2:00 PM), the agent autonomously flags the conflict, re-plans, and counter-proposes verified open availability (Friday 10:00 AM). |
+| **5** | **Natural Voice with Unslop Engine** | Powered by anti-slop guidelines (`heydamir/unslop`). Bans all generic AI filler (*"I hope this finds you well"*, *"delighted to assist"*, *"furthermore"*, etc.). Produces direct, human 2–4 sentence executive replies. |
+| **6** | **Critic Reflection Loop (Capped at 2)** | The `Critic` agent evaluates drafts across a 4-point rubric (brevity, tone authenticity, accuracy against RAG facts, and zero unconfirmed commitments). Feeds actionable critique back to the `Drafter` up to 2 cycles. |
+| **7** | **Code-Enforced Human Approval Gate** | Implemented at the LangGraph engine level using `interrupt()` and `SqliteSaver` checkpoints. The graph safely suspends execution; outbound sending physically requires a cryptographically verified HMAC-SHA256 approval token. |
+| **8** | **Proactive Follow-up Tracking** | APScheduler background service monitors extracted task commitments and alert thresholds, surfacing overdue items in the side panel before obligations slip. |
+| **9** | **Real-Time Execution Streaming (SSE)** | Transparent side-panel visualization streaming every supervisor decision, tool execution, RAG retry, conflict resolution, and critique score in real-time. |
 
 ---
 
-## 🚀 Quickstart & Setup
+## 🏗️ System Architecture
 
-### 1. Backend Setup
+```
+┌────────────────────────────────────────────────────────────────────────┐
+│                        CHROME EXTENSION (MV3)                          │
+│                                                                        │
+│   ┌────────────────────┐   ┌───────────────────┐   ┌───────────────┐   │
+│   │ Content Script     │   │ Side Panel UI     │   │ Background SW │   │
+│   │ - Gmail DOM hooks  │   │ - Live SSE trace  │   │ - Alarms      │   │
+│   │ - Action Badges    │◄──┼─- Approval Gate   │   │ - Routing     │   │
+│   │ - Reply Injection  │   │ - Inbox Queue     │   │ - Zero Keys   │   │
+│   └─────────▲──────────┘   └─────────▲─────────┘   └───────────────┘   │
+└─────────────┼────────────────────────┼─────────────────────────────────┘
+              │                        │ HTTP / SSE Stream
+┌─────────────┼────────────────────────┼─────────────────────────────────┐
+│             ▼                        ▼                                 │
+│                        FASTAPI BACKEND (LOCAL)                         │
+│                                                                        │
+│   ┌────────────────────────────────────────────────────────────────┐   │
+│   │ /api/process-stream (SSE) & /api/approve                      │   │
+│   └───────────────────────────────┬────────────────────────────────┘   │
+│                                   │                                    │
+│   ┌───────────────────────────────▼────────────────────────────────┐   │
+│   │                LANGGRAPH MULTI-AGENT STATEGRAPH                │   │
+│   │                                                                │   │
+│   │   [Supervisor] ──► [Triage] ──► [Agentic RAG]                  │   │
+│   │                                       │ (retry if < 0.8)       │   │
+│   │                                       ▼                        │   │
+│   │   [Drafter] ◄── [Conflict Replan] ◄── [Calendar MCP]           │   │
+│   │       │                                                        │   │
+│   │       ▼                                                        │   │
+│   │   [Critic] ──► (Score < 85 & loop < 2) ──► [Drafter]           │   │
+│   │       │                                                        │   │
+│   │       ▼ (Score >= 85)                                          │   │
+│   │   [Approval Gate] ──► interrupt() [Suspends for Human Action]  │   │
+│   │       │                                                        │   │
+│   │       ▼ (Human Approved + HMAC Token Verified)                 │   │
+│   │   [Mailer Tool] ──► Dispatches Email to Gmail / Mock          │   │
+│   └────────────────────────────────────────────────────────────────┘   │
+│                                   │                                    │
+│   ┌───────────────────────────────┴────────────────────────────────┐   │
+│   │ DUAL MEMORY & TOOLS                                            │   │
+│   │ - ChromaDB (ONNX Embeddings for Email Tone & Corporate Docs)   │   │
+│   │ - SQLite (LangGraph Checkpoints & Task Commitment Tracker)     │   │
+│   │ - MCP Calendar Simulator & HMAC-SHA256 Mail Dispatcher        │   │
+│   └────────────────────────────────────────────────────────────────┘   │
+└────────────────────────────────────────────────────────────────────────┘
+```
 
+---
+
+## 🚀 Quickstart & Setup Guide
+
+### 1. Prerequisites
+- **Python 3.11+**
+- **Google Chrome** (or Chromium-based browser)
+
+### 2. Backend Setup
 ```bash
 # 1. Clone repository
 git clone https://github.com/Trideep091/kairo.git
 cd kairo
 
-# 2. Setup virtual environment
+# 2. Create and activate virtual environment
 python3 -m venv .venv
 source .venv/bin/activate
 
@@ -43,32 +99,107 @@ pip install -r requirements.txt
 
 # 4. Configure environment
 cp .env.example .env
-# Optional: Add GEMINI_API_KEY or GROQ_API_KEY (demo mode works 100% offline without keys!)
+# (Kairo runs 100% offline out-of-the-box with synthetic fixtures! Optional: add GEMINI_API_KEY or GROQ_API_KEY)
 
-# 5. Ingest synthetic demo fixtures (40 emails, calendar, docs)
+# 5. Ingest synthetic fixtures into SQLite & ChromaDB
 PYTHONPATH=. python3 backend/scripts/ingest_fixtures.py
 
-# 6. Run verification tests
-PYTHONPATH=. python3 backend/tests/verify_phase1.py
-PYTHONPATH=. python3 backend/tests/test_extraction_pipeline.py
-PYTHONPATH=. python3 backend/tests/test_multi_agent_graph.py
+# 6. Start the FastAPI server
+PYTHONPATH=. python3 backend/app/main.py
+```
+*The backend starts at `http://127.0.0.1:8000` with CORS restricted to Chrome Extensions and localhost.*
+
+---
+
+### 3. Chrome Extension Installation
+
+You can load either the uncompressed folder or the pre-packaged zip archive:
+
+#### Option A: Load Unpacked (Development)
+1. Open Google Chrome and navigate to `chrome://extensions/`.
+2. Enable **Developer mode** using the toggle switch in the top-right corner.
+3. Click the **Load unpacked** button in the top-left.
+4. Select the `kairo/extension` directory from your cloned repository.
+5. The **Kairo** extension icon will now appear in your browser toolbar!
+
+#### Option B: Packaged Zip (`extension.zip`)
+1. In the repository root, `extension.zip` is ready for distribution.
+2. Unzip `extension.zip` to any folder or load directly if your browser supports zip installation.
+3. To rebuild `extension.zip` anytime:
+   ```bash
+   python3 backend/scripts/package_extension.py
+   ```
+
+---
+
+## 🎬 Judge Demo Walkthrough (The Sarah Jenkins Scenario)
+
+Kairo includes a built-in offline Gmail replica page (`extension/public/demo.html`) so you can evaluate all 9 behaviors without configuring live Google OAuth or risking production inboxes.
+
+### Step-by-Step Demo:
+1. Ensure the FastAPI backend is running (`python3 backend/app/main.py`).
+2. Open the demo Gmail inbox in Chrome:
+   - Navigate to `chrome-extension://<EXTENSION_ID>/public/demo.html` (or open the local file `extension/public/demo.html`).
+3. Click on the first email in the inbox: **"Q4 Board Review & Follow-up on Metrics"** from `sarah.jenkins@acmecorp.com`.
+4. Notice the **⚡ Open in Kairo** button injected right next to the email subject.
+5. Click **⚡ Open in Kairo** or click the Kairo side panel icon.
+6. Click **⚡ Run Kairo Autonomous Agent**.
+
+### What You Will Observe in the Live Trace:
+- **Supervisor**: Decomposes the email into tasks and plans the dynamic execution DAG.
+- **Triage**: Classifies as `HIGH` priority with 2 obligations (present metrics; schedule 30m prep sync).
+- **Agentic RAG**: Initial search for *"Sarah board metrics"* achieves `< 0.8` confidence. Automatically triggers a query rewrite to *"Q4 Board Review deck NRR gross margin revenue"* and retrieves verified figures (118% NRR).
+- **Calendar MCP**: Detects that Sarah's requested time (Thursday 2:00 PM) conflicts with *"Product Roadmap Review"*. Autonomously counter-proposes Friday 10:00 AM.
+- **Drafter & Unslop**: Drafts a concise 3-sentence reply. Strips all AI pleasantries.
+- **Critic Reflection**: Evaluates draft, awards **100/100**, and advances to gate.
+- **Human Approval Gate**: Graph suspends via LangGraph `interrupt()`. A card appears in the side panel with:
+  - Extracted tasks & deadlines
+  - Verified RAG context (118% NRR)
+  - Calendar conflict alert & alternative slot
+  - Editable draft preview
+- **Approve & Send**: Click **Approve & Send**. The backend generates an HMAC-SHA256 token, verifies it, executes the send tool, and automatically injects the final response into the Gmail reply box!
+
+---
+
+## 🧪 Comprehensive Automated Test Suite
+
+Every layer of Kairo is backed by regression and integration tests. Run the complete test suite with one command:
+
+```bash
+# Run all 8 verification suites
+PYTHONPATH=. .venv/bin/python3 backend/tests/verify_phase1.py && \
+PYTHONPATH=. .venv/bin/python3 backend/tests/test_extraction_pipeline.py && \
+PYTHONPATH=. .venv/bin/python3 backend/tests/test_multi_agent_graph.py && \
+PYTHONPATH=. .venv/bin/python3 backend/tests/test_api_stream.py && \
+PYTHONPATH=. .venv/bin/python3 backend/tests/test_extension_manifest.py && \
+PYTHONPATH=. .venv/bin/python3 backend/tests/test_gmail_dom.py && \
+PYTHONPATH=. .venv/bin/python3 backend/tests/test_sidepanel_bundle.py && \
+PYTHONPATH=. .venv/bin/python3 backend/tests/test_e2e_demo.py
 ```
 
-### 2. Running the Test Suite
+### Test Suite Coverage:
 
-- **Phase 1 Verification**: `PYTHONPATH=. .venv/bin/python3 backend/tests/verify_phase1.py`
-- **Phase 2 Extraction**: `PYTHONPATH=. .venv/bin/python3 backend/tests/test_extraction_pipeline.py`
-- **Phase 3 Multi-Agent Core**: `PYTHONPATH=. .venv/bin/python3 backend/tests/test_multi_agent_graph.py`
+| Test Script | Phase | Verifications Performed |
+|---|---|---|
+| `verify_phase1.py` | Phase 1 | SQLite schema integrity, ChromaDB ONNX vector storage, and 40-email fixture ingestion. |
+| `test_extraction_pipeline.py` | Phase 2 | Pydantic model validation, task extraction, triage classification, and offline fallback. |
+| `test_multi_agent_graph.py` | Phase 3 | Full LangGraph StateGraph, RAG query rewrite, calendar conflict replan, critic reflection, and approval interrupt. |
+| `test_api_stream.py` | Phase 4 | FastAPI routes (`/api/emails`, `/api/followups`), SSE event format, and cryptographic approval gate endpoint. |
+| `test_extension_manifest.py` | Phase 5 | Manifest V3 compliance, icons (16/32/48/128), zero host permissions leakage, CSP security. |
+| `test_gmail_dom.py` | Phase 6 | DOM selectors, defensive fallbacks, button injection logic, and priority badge styling. |
+| `test_sidepanel_bundle.py` | Phase 7 | Side panel markup, petrol-teal CSS variables, 4 tab controllers, SSE parser, and approval gate UI. |
+| `test_e2e_demo.py` | Phase 8 | Complete E2E simulation validating **all 9 core agentic behaviors** end-to-end. |
 
 ---
 
-## 🛡️ Security & Zero-Cost Principles
+## 🔒 Security & Safety Principles
 
-- **Approval Gate**: Outbound emails cannot be dispatched by prompt injection or autonomous loops. The backend send function requires a valid HMAC approval token generated exclusively through human confirmation.
-- **Zero-Cost**: Uses Google Gemini 2.0 Flash & Groq free tiers, local SQLite, and local ChromaDB ONNX embeddings.
+1. **Physical Approval Gate**: Kairo does not have a "send" button that LLMs can trigger unprompted. The internal `send_approved_email` tool strictly verifies an HMAC-SHA256 token derived from the email ID and draft hash. Attempts to dispatch without a valid token result in a `PermissionError`.
+2. **Zero Extension Keys**: The Chrome Extension is an unprivileged client. It stores zero LLM credentials, zero API tokens, and makes no third-party network calls outside localhost.
+3. **Local & Zero-Cost**: Designed for privacy and zero cloud cost. Operates with free-tier Gemini 2.0 Flash / Groq Llama-3.3-70B models, local SQLite, and local ChromaDB ONNX vector stores.
 
 ---
 
-## 📜 License
+## 📄 License
 
-MIT License. Designed and built for Hackathon 2026.
+Distributed under the MIT License. Built with ❤️ for the Hackathon 2026.
