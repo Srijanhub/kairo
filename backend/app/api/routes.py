@@ -188,7 +188,7 @@ def google_login(redirect: bool = True):
         raise HTTPException(status_code=400, detail=str(e))
 
 @router.get("/auth/callback")
-def google_auth_callback(code: Optional[str] = None, error: Optional[str] = None):
+def google_auth_callback(code: Optional[str] = None, state: Optional[str] = None, error: Optional[str] = None):
     """Google OAuth callback: exchanges auth code for user credentials."""
     if error:
         return HTMLResponse(content=f"<h3>Authentication Cancelled: {error}</h3>", status_code=400)
@@ -196,7 +196,7 @@ def google_auth_callback(code: Optional[str] = None, error: Optional[str] = None
         raise HTTPException(status_code=400, detail="Missing authorization code.")
 
     try:
-        user_info = exchange_code_for_tokens(code)
+        user_info = exchange_code_for_tokens(code, state=state)
         html_content = f"""
         <!DOCTYPE html>
         <html>

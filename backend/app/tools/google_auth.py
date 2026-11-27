@@ -3,10 +3,16 @@ Google OAuth 2.0 Manager for Kairo.
 Manages user authentication, token storage, and live session refresh.
 """
 
+import os
 import time
 import json
 import sqlite3
 from typing import Optional, Dict, Any
+
+# Allow local HTTP OAuth callback for development (fixes InsecureTransportError)
+os.environ["OAUTHLIB_INSECURE_TRANSPORT"] = "1"
+os.environ["OAUTHLIB_RELAX_TOKEN_SCOPE"] = "1"
+
 from google_auth_oauthlib.flow import Flow
 from google.oauth2.credentials import Credentials
 from google.auth.transport.requests import Request
@@ -23,7 +29,7 @@ SCOPES = [
 ]
 
 def init_tokens_table():
-    """Initializes the google_tokens storage table in SQLite."""
+    """Initializes the google_tokens and oauth_states storage tables in SQLite."""
     conn = sqlite3.connect(get_db_path())
     cursor = conn.cursor()
     cursor.execute("""
@@ -39,6 +45,13 @@ def init_tokens_table():
             scopes TEXT NOT NULL,
             expiry TEXT,
             updated_at REAL NOT NULL
+        )
+    """)
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS oauth_states (
+            state TEXT PRIMARY KEY,
+            code_verifier TEXT NOT NULL,
+            created_at REAL NOT NULL
         )
     """)
     conn.commit()
@@ -57,7 +70,7 @@ def get_client_config() -> Dict[str, Any]:
     }
 
 def get_authorization_url() -> str:
-    """Generates the Google OAuth authorization URL for the user."""
+    """Generates the Google OAuth authorization URL and records the PKCE code_verifier."""
     if not settings.GOOGLE_CLIENT_ID or not settings.GOOGLE_CLIENT_SECRET:
         raise ValueError("Google OAuth credentials are not configured in .env")
 
@@ -67,21 +80,44 @@ def get_authorization_url() -> str:
         scopes=SCOPES,
         redirect_uri=settings.GOOGLE_REDIRECT_URI
     )
-    auth_url, _ = flow.authorization_url(
+    auth_url, state = flow.authorization_url(
         access_type="offline",
         include_granted_scopes="true",
         prompt="consent"
     )
+
+    # Persist PKCE code_verifier linked to state
+    if hasattr(flow, "code_verifier") and flow.code_verifier:
+        conn = sqlite3.connect(get_db_path())
+        cursor = conn.cursor()
+        cursor.execute("""
+            INSERT OR REPLACE INTO oauth_states (state, code_verifier, created_at)
+            VALUES (?, ?, ?)
+        """, (state, flow.code_verifier, time.time()))
+        conn.commit()
+        conn.close()
+
     return auth_url
 
-def exchange_code_for_tokens(code: str) -> Dict[str, Any]:
-    """Exchanges the authorization code for access and refresh tokens, and saves profile."""
+def exchange_code_for_tokens(code: str, state: Optional[str] = None) -> Dict[str, Any]:
+    """Exchanges the authorization code for access and refresh tokens using PKCE verifier."""
     init_tokens_table()
     flow = Flow.from_client_config(
         get_client_config(),
         scopes=SCOPES,
         redirect_uri=settings.GOOGLE_REDIRECT_URI
     )
+
+    # Restore PKCE code_verifier from state
+    if state:
+        conn = sqlite3.connect(get_db_path())
+        cursor = conn.cursor()
+        cursor.execute("SELECT code_verifier FROM oauth_states WHERE state = ?", (state,))
+        row = cursor.fetchone()
+        conn.close()
+        if row and row[0]:
+            flow.code_verifier = row[0]
+
     flow.fetch_token(code=code)
     creds = flow.credentials
 
