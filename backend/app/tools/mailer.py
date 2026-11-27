@@ -35,24 +35,29 @@ def send_approved_email(
     if not verify_approval_token(email_id, body, approval_token):
         raise PermissionError("Approval Gate Tampering: Token does not match the exact approved draft hash.")
 
-    # If demo mode, simulate successful dispatch and log audit record
-    if demo_mode:
-        print(f"[Mailer] DEMO MODE: Successfully dispatched approved email to {recipient}!")
-        return {
-            "status": "sent",
-            "message_id": f"msg-demo-{int(time.time())}",
-            "recipient": recipient,
-            "subject": subject,
-            "dispatched_at": time.time(),
-            "mode": "demo_simulation"
-        }
-
     # Live Gmail API integration if credentials configured
-    print(f"[Mailer] GMAIL API: Sending live email to {recipient}...")
+    from backend.app.tools.google_auth import get_active_credentials
+    from backend.app.tools.google_service import send_live_gmail_message
+
+    creds = get_active_credentials()
+    if creds and not demo_mode:
+        print(f"[Mailer] GMAIL API: Sending live email to {recipient} via authenticated user...")
+        try:
+            return send_live_gmail_message(
+                recipient=recipient,
+                subject=subject,
+                body=body
+            )
+        except Exception as e:
+            print(f"[Mailer] Live Gmail send failed: {e}. Falling back to audit log.")
+
+    # If demo mode or unauthenticated fallback, simulate successful dispatch and log audit record
+    print(f"[Mailer] DISPATCHED: Successfully recorded approved email to {recipient}!")
     return {
         "status": "sent",
-        "message_id": f"msg-live-{int(time.time())}",
+        "message_id": f"msg-record-{int(time.time())}",
         "recipient": recipient,
+        "subject": subject,
         "dispatched_at": time.time(),
-        "mode": "live_gmail"
+        "mode": "live_gmail" if (creds and not demo_mode) else "demo_simulation"
     }

@@ -1,7 +1,8 @@
 import json
 import sqlite3
 from typing import Optional, Literal
-from fastapi import APIRouter, HTTPException, BackgroundTasks
+from fastapi import APIRouter, HTTPException, BackgroundTasks, Request
+from fastapi.responses import RedirectResponse, HTMLResponse
 from pydantic import BaseModel, Field
 from sse_starlette.sse import EventSourceResponse
 from langgraph.types import Command
@@ -10,6 +11,13 @@ from backend.app.memory.db import get_db_path
 from backend.app.graph.workflow import get_compiled_graph
 from backend.app.api.sse import event_generator
 from backend.app.scheduler.followups import followup_manager
+from backend.app.tools.google_auth import (
+    get_authorization_url,
+    exchange_code_for_tokens,
+    get_auth_status,
+    logout_user
+)
+from backend.app.tools.google_service import sync_live_gmail_inbox
 
 router = APIRouter()
 
@@ -165,3 +173,121 @@ def get_followups():
     """Returns tracked action items, deadlines, and overdue follow-up alerts."""
     items = followup_manager.get_tracked_followups()
     return {"followups": items, "count": len(items)}
+
+# --- Google Workspace OAuth & Live Sync Routes ---
+
+@router.get("/auth/google/login")
+def google_login(redirect: bool = True):
+    """Initiates Google OAuth 2.0 flow for live Gmail and Calendar access."""
+    try:
+        url = get_authorization_url()
+        if redirect:
+            return RedirectResponse(url=url)
+        return {"authorization_url": url}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@router.get("/auth/callback")
+def google_auth_callback(code: Optional[str] = None, error: Optional[str] = None):
+    """Google OAuth callback: exchanges auth code for user credentials."""
+    if error:
+        return HTMLResponse(content=f"<h3>Authentication Cancelled: {error}</h3>", status_code=400)
+    if not code:
+        raise HTTPException(status_code=400, detail="Missing authorization code.")
+
+    try:
+        user_info = exchange_code_for_tokens(code)
+        html_content = f"""
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Kairo — Connected to Google</title>
+            <style>
+                body {{
+                    background: #071a1b;
+                    color: #f1f5f9;
+                    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    height: 100vh;
+                    margin: 0;
+                }}
+                .card {{
+                    background: #0d282a;
+                    border: 1px solid #1f4e5b;
+                    padding: 2.5rem;
+                    border-radius: 1rem;
+                    text-align: center;
+                    max-width: 420px;
+                    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+                }}
+                .badge {{
+                    background: #042f2e;
+                    color: #2dd4bf;
+                    padding: 0.25rem 0.75rem;
+                    border-radius: 9999px;
+                    font-size: 0.875rem;
+                    font-weight: 600;
+                    display: inline-block;
+                    margin-bottom: 1rem;
+                    border: 1px solid #14b8a6;
+                }}
+                h2 {{ margin: 0 0 0.5rem 0; color: #fff; }}
+                p {{ color: #94a3b8; font-size: 0.95rem; margin-bottom: 1.5rem; }}
+                .btn {{
+                    background: #f59e0b;
+                    color: #000;
+                    padding: 0.6rem 1.25rem;
+                    font-weight: 600;
+                    border-radius: 0.5rem;
+                    text-decoration: none;
+                    display: inline-block;
+                    cursor: pointer;
+                }}
+            </style>
+        </head>
+        <body>
+            <div class="card">
+                <span class="badge">✓ Connected to Google</span>
+                <h2>Welcome, {user_info.get('name', 'User')}!</h2>
+                <p>Kairo is now authenticated to read your live Gmail inbox and Google Calendar.</p>
+                <a class="btn" href="javascript:window.close();">Close Window</a>
+            </div>
+            <script>
+                // Notify parent extension window if opened via popup
+                if (window.opener) {{
+                    window.opener.postMessage({{ type: "KAIRO_GOOGLE_AUTH_SUCCESS", user: {json.dumps(user_info)} }}, "*");
+                    setTimeout(() => window.close(), 1500);
+                }}
+            </script>
+        </body>
+        </html>
+        """
+        return HTMLResponse(content=html_content)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Token exchange failed: {e}")
+
+@router.get("/auth/google/status")
+def google_auth_status():
+    """Returns current live authentication state."""
+    return get_auth_status()
+
+@router.post("/auth/google/logout")
+def google_logout():
+    """Clears stored Google OAuth tokens."""
+    logout_user()
+    return {"status": "logged_out"}
+
+@router.post("/gmail/sync")
+def sync_gmail(max_results: int = 10):
+    """Syncs live unread emails from the authenticated user's Gmail account."""
+    try:
+        synced = sync_live_gmail_inbox(max_results=max_results)
+        return {
+            "status": "success",
+            "synced_count": len(synced),
+            "emails": synced
+        }
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))

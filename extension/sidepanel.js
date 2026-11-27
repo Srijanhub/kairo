@@ -44,6 +44,7 @@ async function initSidePanel() {
   updateActiveEmailHeader();
   loadInboxQueue();
   loadFollowups();
+  checkGoogleAuthStatus();
 
   // Ping health
   try {
@@ -53,6 +54,26 @@ async function initSidePanel() {
     }
   } catch (e) {
     document.getElementById("header-status").innerText = "Offline";
+  }
+}
+
+// Check live Google Auth state
+async function checkGoogleAuthStatus() {
+  const btnText = document.getElementById("google-auth-text");
+  if (!btnText) return;
+  try {
+    const res = await fetch(`${activeBackendUrl}/api/auth/google/status`);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data.authenticated && data.email) {
+      btnText.innerText = `🟢 ${data.email.split('@')[0]}`;
+      btnText.title = `Connected as ${data.email}`;
+    } else {
+      btnText.innerText = "🔑 Connect Google";
+      btnText.title = "Click to authenticate your Google Account for live Gmail & Calendar";
+    }
+  } catch (e) {
+    btnText.innerText = "🔑 Connect Google";
   }
 }
 
@@ -324,6 +345,43 @@ async function loadFollowups() {
 // Event Listeners
 document.getElementById("analyze-btn").addEventListener("click", startAgentStream);
 document.getElementById("refresh-followups-btn").addEventListener("click", loadFollowups);
+
+// Google Auth & Live Sync Handlers
+const googleAuthBtn = document.getElementById("google-auth-btn");
+if (googleAuthBtn) {
+  googleAuthBtn.addEventListener("click", () => {
+    window.open(`${activeBackendUrl}/api/auth/google/login`, "KairoGoogleAuth", "width=500,height=600");
+  });
+}
+
+const syncGmailBtn = document.getElementById("sync-gmail-btn");
+if (syncGmailBtn) {
+  syncGmailBtn.addEventListener("click", async () => {
+    syncGmailBtn.innerText = "⏳ Syncing...";
+    try {
+      const res = await fetch(`${activeBackendUrl}/api/gmail/sync`, { method: "POST" });
+      const data = await res.json();
+      if (res.ok) {
+        alert(`Successfully synced ${data.synced_count} real emails from your Gmail inbox!`);
+        loadInboxQueue();
+      } else {
+        alert(data.detail || "Please connect your Google Account first.");
+      }
+    } catch (e) {
+      alert("Failed to connect to backend server.");
+    } finally {
+      syncGmailBtn.innerText = "🔄 Sync Live Gmail";
+    }
+  });
+}
+
+// Window message listener from Google Auth popup
+window.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "KAIRO_GOOGLE_AUTH_SUCCESS") {
+    checkGoogleAuthStatus();
+    loadInboxQueue();
+  }
+});
 
 // Listen for broadcasted emails from content script
 chrome.runtime.onMessage.addListener((request) => {

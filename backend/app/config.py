@@ -12,11 +12,16 @@ class Settings(BaseSettings):
     SQLITE_DB_PATH: str = "./backend/data/kairo.db"
     CHROMA_PERSIST_DIR: str = "./backend/data/chromadb"
     
+    # Google OAuth & Workspace Settings
+    GOOGLE_CLIENT_ID: str = ""
+    GOOGLE_CLIENT_SECRET: str = ""
+    GOOGLE_REDIRECT_URI: str = "http://localhost:8000/api/auth/callback"
+    
     # LLM Settings
     GEMINI_API_KEY: str = ""
     GEMINI_MODEL: str = "gemini-3.8-flash"
     GROQ_API_KEY: str = ""
-    GROQ_MODEL: str = "llama-3.3-70b-versatile"
+    GROQ_MODEL: str = "openai/gpt-oss-120b"
     
     # Agent Thresholds
     RAG_SIMILARITY_THRESHOLD: float = 0.80

@@ -17,20 +17,21 @@ class ExtractionEngine:
 
     def analyze_email(self, email: Dict[str, Any]) -> EmailAnalysisResult:
         """Main entry point to analyze an email."""
-        # Try LLM if keys are configured
-        if self.gemini_key:
-            try:
-                return self._call_gemini(email)
-            except Exception as e:
-                print(f"[ExtractionEngine] Gemini failed, falling back: {e}")
+        # Live cloud LLM extraction when DEMO_MODE is False
+        if not settings.DEMO_MODE:
+            if self.gemini_key:
+                try:
+                    return self._call_gemini(email)
+                except Exception as e:
+                    print(f"[ExtractionEngine] Gemini failed, falling back: {e}")
 
-        if self.groq_key:
-            try:
-                return self._call_groq(email)
-            except Exception as e:
-                print(f"[ExtractionEngine] Groq failed, falling back: {e}")
+            if self.groq_key:
+                try:
+                    return self._call_groq(email)
+                except Exception as e:
+                    print(f"[ExtractionEngine] Groq failed, falling back: {e}")
 
-        # Deterministic rule-based engine (zero-cost, offline guaranteed)
+        # Deterministic rule-based engine (zero-cost, offline guaranteed, blazing fast)
         return self._rule_based_extract(email)
 
     def _call_gemini(self, email: Dict[str, Any]) -> EmailAnalysisResult:

@@ -390,9 +390,14 @@
       <img src="icons/icon32.png" alt="Kairo">
       <span>Kairo Executive</span>
     </div>
-    <div class="status-pill">
-      <span class="status-dot"></span>
-      <span id="header-status">Online</span>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <button id="google-auth-btn" class="status-pill" style="cursor: pointer; background: rgba(245, 158, 11, 0.15); border: 1px solid var(--accent-gold); color: #fff; font-size: 11px;">
+        <span id="google-auth-text">🔑 Connect Google</span>
+      </button>
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        <span id="header-status">Online</span>
+      </div>
     </div>
   </header>
 
@@ -474,8 +479,11 @@ Alex</textarea>
 
   <!-- TAB 3: INBOX QUEUE -->
   <div id="tab-inbox" class="tab-content">
-    <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
-      Showing 40 Curated Synthetic Emails sorted by Priority:
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+      <span style="font-size: 12px; color: var(--text-muted);" id="inbox-count-label">Emails sorted by Priority:</span>
+      <button id="sync-gmail-btn" class="btn btn-approve" style="padding: 4px 10px; font-size: 11px; width: auto;">
+        🔄 Sync Live Gmail
+      </button>
     </div>
     <div id="inbox-list-container">Loading emails...</div>
   </div>
