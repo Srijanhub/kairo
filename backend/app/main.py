@@ -15,7 +15,17 @@ DEMO_HTML = PROJECT_ROOT / "extension" / "public" / "demo.html"
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup: Start background scheduler for overdue notifications
+    # Startup: Automatically initialize storage & fixtures if not present
+    from backend.app.memory.db import get_db_path
+    db_file = Path(get_db_path())
+    if not db_file.exists():
+        try:
+            from backend.scripts.ingest_fixtures import run_ingestion
+            run_ingestion()
+        except Exception as e:
+            print(f"[Startup] Ingestion notice: {e}")
+
+    # Start background scheduler for overdue notifications
     followup_manager.start()
     yield
     # Shutdown: Stop scheduler
