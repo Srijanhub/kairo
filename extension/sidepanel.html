@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Kairo Side Panel</title>
+  <style>
+    :root {
+      --bg-dark: #071a1b;
+      --bg-panel: #0d282a;
+      --bg-card: #113437;
+      --border: #1a4448;
+      --text-silver: #cbd5e1;
+      --accent-gold: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-dark);
+      color: var(--text-silver);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 16px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .header img { width: 28px; height: 28px; }
+    .header h2 { font-size: 16px; color: #ffffff; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <img src="icons/icon48.png" alt="Kairo">
+    <h2>Kairo Executive Assistant</h2>
+  </div>
+  <div id="app-root">
+    <p style="color: var(--accent-gold); font-size: 13px;">⚡ Extension shell loaded successfully.</p>
+  </div>
+</body>
+</html>

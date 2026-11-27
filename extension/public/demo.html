@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Gmail Demo — Kairo Integration Environment</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --bg-dark: #071a1b;
+      --bg-panel: #0d282a;
+      --bg-card: #113437;
+      --border: #1a4448;
+      --text-silver: #cbd5e1;
+      --text-muted: #849ca0;
+      --accent-gold: #f59e0b;
+      --accent-glow: rgba(245, 158, 11, 0.2);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-dark);
+      color: var(--text-silver);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--text-silver);
+    }
+    .logo img { width: 28px; height: 28px; }
+    .kairo-status-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--accent-gold);
+      color: var(--accent-gold);
+      padding: 5px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .kairo-status-pill::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      background: var(--accent-gold);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--accent-gold);
+    }
+    .layout {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+    nav {
+      width: 220px;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .nav-item {
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .nav-item.active {
+      background: var(--bg-card);
+      color: var(--accent-gold);
+      font-weight: 600;
+    }
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 24px;
+    }
+    .email-thread-view {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+      max-width: 850px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .thread-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+    .thread-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+    .thread-sender {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .kairo-action-btn {
+      background: var(--accent-gold);
+      color: #071a1b;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 0 12px var(--accent-glow);
+      transition: all 0.2s ease;
+    }
+    .kairo-action-btn:hover {
+      background: #fbbf24;
+      transform: translateY(-1px);
+    }
+    .email-body {
+      line-height: 1.6;
+      font-size: 15px;
+      color: var(--text-silver);
+      white-space: pre-wrap;
+      margin-bottom: 28px;
+    }
+    .reply-container {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      border-radius: 6px;
+      padding: 16px;
+    }
+    .reply-header {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-gold);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .reply-box {
+      width: 100%;
+      min-height: 110px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 12px;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <img src="icons/icon48.png" alt="Kairo Logo">
+      <span>Gmail (Kairo Offline Demo Environment)</span>
+    </div>
+    <div class="kairo-status-pill">Kairo Agent Connected</div>
+  </header>
+
+  <div class="layout">
+    <nav>
+      <div class="nav-item active">
+        <span>📥 Inbox</span>
+        <span style="background: var(--accent-gold); color: #000; border-radius: 10px; padding: 2px 6px; font-size: 11px;">1 VIP</span>
+      </div>
+      <div class="nav-item"><span>⭐ Starred</span></div>
+      <div class="nav-item"><span>📤 Sent</span></div>
+      <div class="nav-item"><span>📝 Drafts</span></div>
+      <div class="nav-item"><span>⚙️ Settings</span></div>
+    </nav>
+
+    <main>
+      <div class="email-thread-view" id="kairo-thread-container">
+        <div class="thread-header">
+          <div>
+            <h1 class="thread-title" id="kairo-email-subject">Urgent: Q4 Board Review reschedule & slide deck review</h1>
+            <div class="thread-sender">
+              From: <b style="color: #fff;" id="kairo-email-sender">Sarah Jenkins &lt;s.jenkins@vanguard-ventures.com&gt;</b> · Today, 09:15 AM
+            </div>
+          </div>
+          <button class="kairo-action-btn" id="kairo-trigger-btn" onclick="triggerKairoDemo()">
+            ⚡ Open in Kairo
+          </button>
+        </div>
+
+        <div class="email-body" id="kairo-email-body">Hi Alex,
+
+Given the recent Q4 numbers, we need to push our Board Review meeting from Wednesday to Thursday at 2:00 PM. Please confirm if that slot works on your calendar.
+
+Also, can you review the latest pitch deck draft attached and verify our net retention metrics before the call? We need these numbers locked down by Wednesday 5 PM.
+
+Thanks,
+Sarah</div>
+
+        <div class="reply-container">
+          <div class="reply-header">Gmail Reply Box (Drafts inserted here after human approval)</div>
+          <textarea class="reply-box" id="kairo-reply-box" placeholder="Kairo approved drafts will appear here..."></textarea>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function triggerKairoDemo() {
+      // Broadcast message to Kairo extension content script or side panel
+      window.postMessage({
+        type: "KAIRO_PROCESS_EMAIL",
+        email: {
+          id: "email-001",
+          subject: document.getElementById("kairo-email-subject").innerText,
+          sender: "s.jenkins@vanguard-ventures.com",
+          sender_name: "Sarah Jenkins",
+          body: document.getElementById("kairo-email-body").innerText
+        }
+      }, "*");
+      alert("Kairo triggered for 'email-001'! Please open the Kairo side panel in Chrome to view the live agent trace and Approval Card.");
+    }
+
+    // Listen for draft insertions
+    window.addEventListener("message", (event) => {
+      if (event.data && event.data.type === "KAIRO_INSERT_DRAFT") {
+        document.getElementById("kairo-reply-box").value = event.data.draft;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Kairo — Assistant Settings</title>
+  <style>
+    :root {
+      --bg-dark: #071a1b;
+      --bg-panel: #0d282a;
+      --bg-card: #113437;
+      --border: #1a4448;
+      --text-silver: #cbd5e1;
+      --text-muted: #849ca0;
+      --accent-gold: #f59e0b;
+      --accent-glow: rgba(245, 158, 11, 0.25);
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-dark);
+      color: var(--text-silver);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 32px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      max-width: 650px;
+      width: 100%;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+    .header img { width: 36px; height: 36px; }
+    .header h1 { font-size: 20px; color: #ffffff; font-weight: 700; }
+    .header p { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+    .section {
+      margin-bottom: 24px;
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+    }
+    .field-group {
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      color: #ffffff;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    input[type="text"], select {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      color: #ffffff;
+      font-size: 13px;
+      outline: none;
+    }
+    input[type="text"]:focus, select:focus {
+      border-color: var(--accent-gold);
+    }
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .btn {
+      padding: 10px 18px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: var(--accent-gold);
+      color: #071a1b;
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+    .btn-primary:hover {
+      background: #fbbf24;
+    }
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-silver);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+    .test-result {
+      margin-top: 8px;
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      display: none;
+    }
+    .test-result.success {
+      display: block;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid var(--success);
+      color: var(--success);
+    }
+    .test-result.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="icons/icon48.png" alt="Kairo Logo">
+      <div>
+        <h1>Kairo Settings & Configuration</h1>
+        <p>Configurable zero-cost local agent backend & executive tone preferences.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Backend Connection</div>
+      <div class="field-group">
+        <label for="backend-url">Agent Backend Endpoint URL</label>
+        <p class="desc">Local FastAPI server exposing LangGraph multi-agent orchestration and ChromaDB memory.</p>
+        <input type="text" id="backend-url" value="http://127.0.0.1:8000">
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="test-btn">Test Connection</button>
+        <div id="test-msg" class="test-result"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Execution Mode</div>
+      <div class="field-group">
+        <label for="mode-select">Operation Mode</label>
+        <p class="desc">Switch between synthetic 40-email fixture set (100% offline) and live Gmail OAuth integration.</p>
+        <select id="mode-select">
+          <option value="demo">Demo Mode (40 Curated Fixture Emails + Calendar Conflict)</option>
+          <option value="live">Live Gmail Mode (Requires Google OAuth Client ID)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Unslop & Tone Preferences</div>
+      <div class="field-group">
+        <label for="signoff-input">Default User Sign-off</label>
+        <p class="desc">Used by the Reply Drafter agent to match your authentic voice.</p>
+        <input type="text" id="signoff-input" value="Best, Alex">
+      </div>
+      <div class="field-group">
+        <label for="max-sentences">Maximum Sentence Limit</label>
+        <p class="desc">Enforces executive conciseness (banned from exceeding this length).</p>
+        <select id="max-sentences">
+          <option value="3">3 Sentences (Ultra Crisp)</option>
+          <option value="4" selected>4 Sentences (Standard Executive)</option>
+          <option value="5">5 Sentences (Detailed)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="btn-row" style="margin-top: 24px; border-top: 1px solid var(--border); padding-top: 18px;">
+      <button class="btn btn-primary" id="save-btn">Save Changes</button>
+      <button class="btn btn-secondary" id="demo-page-btn">Open Offline Demo Page</button>
+      <span id="save-status" style="font-size: 13px; color: var(--accent-gold); display: none;">Saved!</span>
+    </div>
+  </div>
+
+  <script>
+    async function loadSettings() {
+      const { kairo_settings } = await chrome.storage.local.get("kairo_settings");
+      if (kairo_settings) {
+        document.getElementById("backend-url").value = kairo_settings.backendUrl || "http://127.0.0.1:8000";
+        document.getElementById("mode-select").value = kairo_settings.demoMode ? "demo" : "live";
+        document.getElementById("signoff-input").value = kairo_settings.signoff || "Best, Alex";
+        document.getElementById("max-sentences").value = kairo_settings.maxSentences || "4";
+      }
+    }
+
+    document.getElementById("test-btn").addEventListener("click", async () => {
+      const url = document.getElementById("backend-url").value.trim();
+      const msg = document.getElementById("test-msg");
+      msg.className = "test-result";
+      msg.innerText = "Connecting...";
+      msg.style.display = "block";
+
+      try {
+        const res = await fetch(`${url}/api/health`);
+        if (res.ok) {
+          const data = await res.json();
+          msg.className = "test-result success";
+          msg.innerText = `✓ Connected! Backend: ${data.app} (v${data.version}, Primary: ${data.models.primary})`;
+        } else {
+          throw new Error(`Server returned HTTP ${res.status}`);
+        }
+      } catch (err) {
+        msg.className = "test-result error";
+        msg.innerText = `✗ Connection failed: ${err.message}. Ensure backend is running.`;
+      }
+    });
+
+    document.getElementById("save-btn").addEventListener("click", async () => {
+      const settings = {
+        backendUrl: document.getElementById("backend-url").value.trim(),
+        demoMode: document.getElementById("mode-select").value === "demo",
+        signoff: document.getElementById("signoff-input").value.trim(),
+        maxSentences: parseInt(document.getElementById("max-sentences").value)
+      };
+
+      await chrome.storage.local.set({ kairo_settings: settings });
+      const status = document.getElementById("save-status");
+      status.style.display = "inline";
+      setTimeout(() => status.style.display = "none", 2500);
+    });
+
+    document.getElementById("demo-page-btn").addEventListener("click", () => {
+      chrome.tabs.create({ url: chrome.runtime.getURL("demo.html") });
+    });
+
+    document.addEventListener("DOMContentLoaded", loadSettings);
+  </script>
+</body>
+</html>

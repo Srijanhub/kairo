@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Kairo Status</title>
+  <style>
+    :root {
+      --bg-dark: #071a1b;
+      --bg-panel: #0d282a;
+      --bg-card: #113437;
+      --border: #1a4448;
+      --text-silver: #cbd5e1;
+      --text-muted: #849ca0;
+      --accent-gold: #f59e0b;
+      --accent-glow: rgba(245, 158, 11, 0.25);
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 320px;
+      background: var(--bg-dark);
+      color: var(--text-silver);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 16px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 16px;
+      color: #ffffff;
+    }
+    .brand img { width: 22px; height: 22px; }
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+    .status-dot.connected {
+      background: var(--success);
+      box-shadow: 0 0 6px var(--success);
+    }
+    .status-dot.disconnected {
+      background: var(--danger);
+      box-shadow: 0 0 6px var(--danger);
+    }
+    .stats-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+    }
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .stat-val {
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-top: 2px;
+    }
+    .stat-val.highlight {
+      color: var(--accent-gold);
+    }
+    .action-btn {
+      width: 100%;
+      background: var(--accent-gold);
+      color: #071a1b;
+      border: none;
+      padding: 10px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      box-shadow: 0 0 12px var(--accent-glow);
+      transition: all 0.2s;
+    }
+    .action-btn:hover {
+      background: #fbbf24;
+      transform: translateY(-1px);
+    }
+    .secondary-btn {
+      width: 100%;
+      background: var(--bg-card);
+      color: var(--text-silver);
+      border: 1px solid var(--border);
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      transition: all 0.2s;
+    }
+    .secondary-btn:hover {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .footer a {
+      color: var(--accent-gold);
+      text-decoration: none;
+    }
+    .footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">
+      <img src="icons/icon32.png" alt="Kairo">
+      <span>Kairo</span>
+    </div>
+    <div class="status-badge">
+      <span class="status-dot" id="conn-dot"></span>
+      <span id="conn-text">Checking...</span>
+    </div>
+  </div>
+
+  <div class="stats-card">
+    <div class="stat-item">
+      <span class="stat-label">Pending Approvals</span>
+      <span class="stat-val highlight" id="pending-count">-</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">Total Emails</span>
+      <span class="stat-val" id="total-count">-</span>
+    </div>
+  </div>
+
+  <button class="action-btn" id="open-panel-btn">
+    ⚡ Open Kairo Side Panel
+  </button>
+
+  <button class="secondary-btn" id="open-demo-btn">
+    🧪 Launch Offline Demo Gmail
+  </button>
+
+  <div class="footer">
+    <span>Mode: <b id="mode-text" style="color: #cbd5e1;">Demo (Fixtures)</b></span>
+    <a href="#" id="options-link">Settings ⚙️</a>
+  </div>
+
+  <script>
+    const DEFAULT_URL = "http://127.0.0.1:8000";
+
+    async function initPopup() {
+      // 1. Get stored backend URL
+      const { kairo_settings } = await chrome.storage.local.get("kairo_settings");
+      const url = (kairo_settings && kairo_settings.backendUrl) || DEFAULT_URL;
+
+      // 2. Ping Health
+      try {
+        const res = await fetch(`${url}/api/health`);
+        if (res.ok) {
+          const data = await res.json();
+          document.getElementById("conn-dot").className = "status-dot connected";
+          document.getElementById("conn-text").innerText = "Online";
+          document.getElementById("mode-text").innerText = data.demo_mode ? "Demo Mode" : "Live Gmail";
+        } else {
+          throw new Error();
+        }
+      } catch (e) {
+        document.getElementById("conn-dot").className = "status-dot disconnected";
+        document.getElementById("conn-text").innerText = "Offline";
+      }
+
+      // 3. Get Emails Summary
+      try {
+        const res = await fetch(`${url}/api/emails`);
+        if (res.ok) {
+          const data = await res.json();
+          const emails = data.emails || [];
+          const pending = emails.filter(e => e.status === "pending_approval" || e.priority >= 4);
+          document.getElementById("pending-count").innerText = pending.length;
+          document.getElementById("total-count").innerText = emails.length;
+        }
+      } catch (e) {
+        document.getElementById("pending-count").innerText = "0";
+        document.getElementById("total-count").innerText = "0";
+      }
+
+      // Handlers
+      document.getElementById("open-panel-btn").addEventListener("click", () => {
+        chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+          if (tabs[0] && chrome.sidePanel && chrome.sidePanel.open) {
+            chrome.sidePanel.open({ windowId: tabs[0].windowId }).catch(() => {});
+          }
+        });
+      });
+
+      document.getElementById("open-demo-btn").addEventListener("click", () => {
+        chrome.tabs.create({ url: chrome.runtime.getURL("demo.html") });
+      });
+
+      document.getElementById("options-link").addEventListener("click", (e) => {
+        e.preventDefault();
+        chrome.runtime.openOptionsPage();
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", initPopup);
+  </script>
+</body>
+</html>
