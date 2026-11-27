@@ -612,7 +612,7 @@ def generate_index_html():
       </div>
       <div class="sys-status">
         <span class="sys-indicator" id="nav-indicator"></span>
-        <span id="nav-status-text">HOST: 127.0.0.1:8000</span>
+        <span id="nav-status-text">HOST: kairo-wy6s.onrender.com</span>
       </div>
     </div>
   </header>
@@ -656,7 +656,11 @@ def generate_index_html():
           </div>
           <div class="meta-col">
             <span class="meta-label">EXECUTION ENGINE</span>
-            <span class="meta-val">LangGraph + Local ChromaDB</span>
+            <span class="meta-val">Cloud LangGraph + ChromaDB</span>
+          </div>
+          <div class="meta-col">
+            <span class="meta-label">PRODUCTION ENDPOINT</span>
+            <span class="meta-val">kairo-wy6s.onrender.com</span>
           </div>
         </div>
 
@@ -847,20 +851,21 @@ def generate_index_html():
     <!-- System Diagnostics -->
     <section>
       <div class="section-head">
-        <h2 class="section-title">Telemetry & Service Verification</h2>
-        <span class="section-code">DAEMON MONITOR</span>
+        <h2 class="section-title">Telemetry & Cloud Service Verification</h2>
+        <span class="section-code">LIVE CLOUD MONITOR</span>
       </div>
 
       <div class="diag-panel">
         <div class="diag-left">
           <div class="diag-icon" id="diag-dot"></div>
           <div>
-            <div class="diag-title" id="diag-title">Checking Local Daemon Connection...</div>
-            <div class="diag-detail" id="diag-detail">Pinging http://127.0.0.1:8000/api/health</div>
+            <div class="diag-title" id="diag-title">Interrogating Cloud Backend...</div>
+            <div class="diag-detail" id="diag-detail">Target: https://kairo-wy6s.onrender.com/api/health</div>
           </div>
         </div>
-        <div style="display:flex; gap:12px;">
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
           <button class="copy-btn" onclick="checkDaemonHealth()">REFRESH PING</button>
+          <a href="https://kairo-wy6s.onrender.com/docs" class="copy-btn" style="text-decoration:none; display:inline-block;" target="_blank">CLOUD API DOCS</a>
           <a href="demo" class="copy-btn" style="text-decoration:none; display:inline-block;" target="_blank">OPEN RUNTIME DEMO</a>
         </div>
       </div>
@@ -900,6 +905,7 @@ def generate_index_html():
       <div class="footer-links">
         <a href="demo" target="_blank">[REPLICA DEMO]</a>
         <a href="kairo-extension.zip" download="kairo-extension.zip">[EXTENSION ARCHIVE]</a>
+        <a href="https://kairo-wy6s.onrender.com/docs" target="_blank">[CLOUD API DOCS]</a>
         <a href="https://github.com/Trideep091/kairo" target="_blank">[REPOSITORY SOURCE]</a>
       </div>
     </div>
@@ -1132,7 +1138,10 @@ def generate_index_html():
       }});
     }}
 
-    // Check Daemon Health
+    // Check Cloud & Local Health
+    const CLOUD_URL = "https://kairo-wy6s.onrender.com";
+    const LOCAL_URL = "http://127.0.0.1:8000";
+
     async function checkDaemonHealth() {{
       const dot = document.getElementById("diag-dot");
       const title = document.getElementById("diag-title");
@@ -1140,34 +1149,47 @@ def generate_index_html():
       const navIndicator = document.getElementById("nav-indicator");
       const navText = document.getElementById("nav-status-text");
 
-      title.innerText = "Interrogating local backend daemon...";
-      detail.innerText = "Connecting to http://127.0.0.1:8000/api/health";
+      title.innerText = "Interrogating cloud backend service...";
+      detail.innerText = "Connecting to " + CLOUD_URL + "/api/health";
 
       if (window.location.protocol === "file:") {{
         const demoLink = document.getElementById("btn-demo-link");
         if (demoLink) demoLink.href = "extension/public/demo.html";
       }}
 
+      // 1. Try Cloud Backend (Render)
       try {{
-        const res = await fetch("http://127.0.0.1:8000/api/health", {{ cache: "no-store" }});
+        const res = await fetch(CLOUD_URL + "/api/health", {{ cache: "no-store" }});
         if (res.ok) {{
           const data = await res.json();
           dot.style.background = "var(--status-ok)";
           navIndicator.style.background = "var(--status-ok)";
-          title.innerText = "LOCAL DAEMON ONLINE [127.0.0.1:8000]";
-          detail.innerText = "LangGraph state engine, ChromaDB vector store, and SSE stream endpoints verified.";
-          navText.innerText = "DAEMON: ACTIVE";
+          title.innerText = "CLOUD BACKEND ONLINE [kairo-wy6s.onrender.com]";
+          const modelInfo = (data.models && data.models.primary) ? " [Models: " + data.models.primary + " + " + data.models.fast + "]" : "";
+          detail.innerText = "LangGraph multi-agent engine, ChromaDB vector store, and Google OAuth 2.0 active." + modelInfo;
+          navText.innerText = "CLOUD: ACTIVE";
           return;
         }}
       }} catch (e) {{
-        // Offline
+        // 2. Fallback check to local development daemon if running locally
+        try {{
+          const localRes = await fetch(LOCAL_URL + "/api/health", {{ cache: "no-store" }});
+          if (localRes.ok) {{
+            dot.style.background = "var(--status-ok)";
+            navIndicator.style.background = "var(--status-ok)";
+            title.innerText = "LOCAL DAEMON ONLINE [127.0.0.1:8000]";
+            detail.innerText = "Connected to local development daemon. Local LangGraph engine and ChromaDB active.";
+            navText.innerText = "LOCAL: ACTIVE";
+            return;
+          }}
+        }} catch (err) {{}}
       }}
 
       dot.style.background = "var(--status-warn)";
       navIndicator.style.background = "var(--status-warn)";
-      title.innerText = "LOCAL DAEMON STANDBY [OFFLINE]";
-      detail.innerText = "Extension operational with synthetic offline fixtures. Run 'python3 backend/app/main.py' for local LLM routing.";
-      navText.innerText = "DAEMON: STANDBY";
+      title.innerText = "CLOUD SERVICE STANDBY";
+      detail.innerText = "Render free instance spinning up (may take 20-30s on cold start) or offline. Click REFRESH PING to re-probe.";
+      navText.innerText = "CLOUD: STANDBY";
     }}
 
     checkDaemonHealth();

@@ -66,7 +66,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.type === "CHECK_BACKEND_HEALTH") {
     chrome.storage.local.get("kairo_settings").then(async ({ kairo_settings }) => {
-      const url = (kairo_settings && kairo_settings.backendUrl) || "http://127.0.0.1:8000";
+      const url = (kairo_settings && kairo_settings.backendUrl) || "https://kairo-wy6s.onrender.com";
       try {
         const res = await fetch(`${url}/api/health`);
         const data = await res.json();
