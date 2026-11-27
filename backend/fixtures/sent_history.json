@@ -1,0 +1,58 @@
+[
+  {
+    "id": "sent-001",
+    "recipient": "s.jenkins@vanguard-ventures.com",
+    "subject": "Re: Q3 Board Deck & Retention Metrics",
+    "body": "Sarah,\n\nAttaching the revised Q3 slide deck with net retention broken down by cohort. NRR is holding strong at 118%.\n\nLooking forward to tomorrow's sync.\n\nBest,\nAlex",
+    "date": "2026-10-14T17:30:00Z"
+  },
+  {
+    "id": "sent-002",
+    "recipient": "david.chen@kairo.ai",
+    "subject": "Re: Series B Financial Model Updates",
+    "body": "David,\n\nReviewed the updated model. The burn multiple improves to 1.1x under the moderate hiring plan, which aligns with board expectations.\n\nI'll prepare the summary slide for our partner meeting.\n\nThanks,\nAlex",
+    "date": "2026-10-20T19:10:00Z"
+  },
+  {
+    "id": "sent-003",
+    "recipient": "carlos.gomez@kairo.ai",
+    "subject": "Re: Staging deployment status",
+    "body": "Carlos,\n\nLGTM on the schema migration plan. Let's run the dry run on staging tonight before greenlighting production.\n\nAppreciate the diligence.\n\nBest,\nAlex",
+    "date": "2026-11-02T15:00:00Z"
+  },
+  {
+    "id": "sent-004",
+    "recipient": "marcus.vance@designpartner.co",
+    "subject": "Re: Design tokens review",
+    "body": "Marcus,\n\nMonday at 2:30 PM works on my end. Sent an invite with Zoom details.\n\nLet's focus the first 20 minutes specifically on the mobile navigation transitions.\n\nBest,\nAlex",
+    "date": "2026-11-10T14:20:00Z"
+  },
+  {
+    "id": "sent-005",
+    "recipient": "priya.sharma@kairo.ai",
+    "subject": "Re: Gusto migration approval",
+    "body": "Priya,\n\nApproved. Let's proceed with the Gusto migration starting next pay period.\n\nPlease ensure direct deposit data is verified with banking before cutting over.\n\nThanks,\nAlex",
+    "date": "2026-11-15T11:45:00Z"
+  },
+  {
+    "id": "sent-006",
+    "recipient": "rachel.adams@enterprise-client.com",
+    "subject": "Re: Data retention clause confirmation",
+    "body": "Rachel,\n\nConfirming that Kairo purges all customer-deleted data within 30 days, backed by our SOC2 Type II controls.\n\nI've asked our legal team to send the formal addendum for your review.\n\nBest regards,\nAlex",
+    "date": "2026-11-18T16:40:00Z"
+  },
+  {
+    "id": "sent-007",
+    "recipient": "kevin.hart@seedfund.vc",
+    "subject": "Re: Coffee in SF",
+    "body": "Kevin,\n\nGreat to hear from you. Thursday at 10 AM at Blue Bottle on Mint Plaza works well for me.\n\nLet me know if that time suits you.\n\nBest,\nAlex",
+    "date": "2026-11-20T09:15:00Z"
+  },
+  {
+    "id": "sent-008",
+    "recipient": "tom.hanks@recruiting-partners.com",
+    "subject": "Re: Candidate feedback - ML Architect",
+    "body": "Tom,\n\nMaya is an exceptional fit. I've approved the offer package at the upper band. Let's aim to get the written letter out by 5 PM.\n\nThanks,\nAlex",
+    "date": "2026-11-22T18:00:00Z"
+  }
+]

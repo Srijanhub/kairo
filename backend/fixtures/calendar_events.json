@@ -1,0 +1,42 @@
+[
+  {
+    "id": "cal-001",
+    "title": "Executive 1:1 with VP Engineering (Conflict!)",
+    "start_time": "2026-11-27T14:00:00",
+    "end_time": "2026-11-27T15:30:00",
+    "attendees": "alex@kairo.ai, carlos.gomez@kairo.ai",
+    "location": "Room 4A / Google Meet"
+  },
+  {
+    "id": "cal-002",
+    "title": "Weekly Company All-Hands",
+    "start_time": "2026-11-27T10:00:00",
+    "end_time": "2026-11-27T11:00:00",
+    "attendees": "team@kairo.ai",
+    "location": "Main Stage"
+  },
+  {
+    "id": "cal-003",
+    "title": "Available Open Slot (Recommended Re-Plan)",
+    "start_time": "2026-11-28T10:00:00",
+    "end_time": "2026-11-28T11:30:00",
+    "attendees": "alex@kairo.ai",
+    "location": "Open Slot"
+  },
+  {
+    "id": "cal-004",
+    "title": "Product Roadmap Sync",
+    "start_time": "2026-11-28T14:00:00",
+    "end_time": "2026-11-28T15:00:00",
+    "attendees": "alex@kairo.ai, nathan.drake@kairo.ai",
+    "location": "Google Meet"
+  },
+  {
+    "id": "cal-005",
+    "title": "Investor Pipeline Review",
+    "start_time": "2026-11-26T11:00:00",
+    "end_time": "2026-11-26T12:00:00",
+    "attendees": "alex@kairo.ai, david.chen@kairo.ai",
+    "location": "Boardroom"
+  }
+]

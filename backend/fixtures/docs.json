@@ -1,0 +1,26 @@
+[
+  {
+    "id": "doc-001",
+    "title": "Q4 Board Review Protocol & Metric Definitions",
+    "content": "Kairo Q4 Board Review Guidelines:\n- All slide decks must be distributed to board members 24 hours prior to the session.\n- Net Retention Rate (NRR) for Q4 is calculated at 118% across Enterprise tiers (up from 112% in Q3).\n- Gross Margins: 78.4% on software subscriptions, excluding model inference compute costs.\n- Key Attendees: Sarah Jenkins (Vanguard Ventures), David Chen (CEO), Alex Rivera (CTO/COO).",
+    "category": "Governance"
+  },
+  {
+    "id": "doc-002",
+    "title": "Corporate Travel & Expense Reimbursement Policy",
+    "content": "Expense limits: Flights under 5 hours must be economy class. Meals capped at $75/day. Hotel stays up to $300/night in tier-1 cities (SF, NYC, London). All expenses above $500 require prior VP written approval.",
+    "category": "Policy"
+  },
+  {
+    "id": "doc-003",
+    "title": "Vendor Security & Non-Disclosure (NDA) Protocol",
+    "content": "Standard NDA terms: Confidentiality term is 3 years from disclosure date. Governing law must remain State of California. Any vendor requesting customer PII access must furnish a current SOC2 Type II report.",
+    "category": "Legal"
+  },
+  {
+    "id": "doc-004",
+    "title": "Executive Communication & Outbound SLA Guidelines",
+    "content": "Inbound communications from Tier-1 Board Members or Enterprise customers with ARR > $50k carry a strict 4-hour response SLA during business hours. Outbound replies must be direct, polite, and actionable.",
+    "category": "Operations"
+  }
+]
