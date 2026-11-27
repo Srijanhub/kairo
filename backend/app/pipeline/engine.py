@@ -47,7 +47,20 @@ class ExtractionEngine:
             SystemMessage(content=EXTRACTION_SYSTEM_PROMPT),
             HumanMessage(content=prompt)
         ])
-        raw_text = res.content.strip()
+        raw_text = ""
+        if isinstance(res.content, str):
+            raw_text = res.content.strip()
+        elif isinstance(res.content, list):
+            parts = []
+            for item in res.content:
+                if isinstance(item, dict):
+                    parts.append(item.get("text", ""))
+                elif isinstance(item, str):
+                    parts.append(item)
+            raw_text = "".join(parts).strip()
+        else:
+            raw_text = str(res.content).strip()
+
         cleaned_json = self._extract_json_block(raw_text)
         data = json.loads(cleaned_json)
         data["email_id"] = email.get("id", "unknown")
@@ -67,7 +80,20 @@ class ExtractionEngine:
             SystemMessage(content=EXTRACTION_SYSTEM_PROMPT),
             HumanMessage(content=prompt)
         ])
-        raw_text = res.content.strip()
+        raw_text = ""
+        if isinstance(res.content, str):
+            raw_text = res.content.strip()
+        elif isinstance(res.content, list):
+            parts = []
+            for item in res.content:
+                if isinstance(item, dict):
+                    parts.append(item.get("text", ""))
+                elif isinstance(item, str):
+                    parts.append(item)
+            raw_text = "".join(parts).strip()
+        else:
+            raw_text = str(res.content).strip()
+
         cleaned_json = self._extract_json_block(raw_text)
         data = json.loads(cleaned_json)
         data["email_id"] = email.get("id", "unknown")
