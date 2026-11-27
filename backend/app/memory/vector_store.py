@@ -9,6 +9,22 @@ except Exception:
 import chromadb
 from backend.app.config import settings
 
+# Patch ChromaDB Collection for Pydantic v2 compatibility
+try:
+    from chromadb.api.models.Collection import Collection
+    _orig_collection_init = Collection.__init__
+    def _pydantic_v2_collection_init(self, client, name, id, embedding_function=None, metadata=None):
+        super(Collection, self).__init__(name=name, metadata=metadata, id=id)
+        self._client = client
+        if embedding_function is not None:
+            self._embedding_function = embedding_function
+        else:
+            import chromadb.utils.embedding_functions as ef
+            self._embedding_function = ef.SentenceTransformerEmbeddingFunction()
+    Collection.__init__ = _pydantic_v2_collection_init
+except Exception:
+    pass
+
 class VectorStoreManager:
     def __init__(self, persist_dir: Optional[str] = None):
         self.persist_dir = persist_dir or settings.CHROMA_PERSIST_DIR

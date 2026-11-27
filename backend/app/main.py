@@ -15,8 +15,9 @@ DEMO_HTML = PROJECT_ROOT / "extension" / "public" / "demo.html"
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup: Automatically initialize storage & fixtures if not present
-    from backend.app.memory.db import get_db_path
+    # Startup: Initialize SQLite tables & fixtures automatically if needed
+    from backend.app.memory.db import get_db_path, init_db
+    init_db()
     db_file = Path(get_db_path())
     if not db_file.exists():
         try:

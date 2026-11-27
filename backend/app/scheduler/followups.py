@@ -4,7 +4,7 @@ from typing import List, Dict, Any
 from datetime import datetime, timezone
 from apscheduler.schedulers.background import BackgroundScheduler
 from backend.app.config import settings
-from backend.app.memory.db import get_db_path
+from backend.app.memory.db import get_db_path, get_db_connection
 
 class FollowUpManager:
     """Monitors open obligations and flags overdue action items (Behavior #8)."""
@@ -30,7 +30,7 @@ class FollowUpManager:
 
     def get_tracked_followups(self) -> List[Dict[str, Any]]:
         """Queries SQLite tasks joined with emails to compute urgency and overdue state."""
-        conn = sqlite3.connect(get_db_path())
+        conn = get_db_connection()
         cursor = conn.cursor()
         
         cursor.execute("""

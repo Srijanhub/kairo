@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from sse_starlette.sse import EventSourceResponse
 from langgraph.types import Command
 from backend.app.config import settings
-from backend.app.memory.db import get_db_path
+from backend.app.memory.db import get_db_path, get_db_connection
 from backend.app.graph.workflow import get_compiled_graph
 from backend.app.api.sse import event_generator
 from backend.app.scheduler.followups import followup_manager
@@ -49,7 +49,7 @@ def health_check():
 @router.get("/emails")
 def list_emails():
     """Returns stored emails with priority tags, status, and draft previews."""
-    conn = sqlite3.connect(get_db_path())
+    conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute("""
         SELECT id, thread_id, sender, sender_name, recipient, subject, body, date, 
@@ -83,7 +83,7 @@ def list_emails():
 @router.post("/process-stream")
 def process_email_stream(req: ProcessEmailRequest):
     """Processes an email through the LangGraph supervisor and streams real-time SSE trace events."""
-    conn = sqlite3.connect(get_db_path())
+    conn = get_db_connection()
     cursor = conn.cursor()
 
     email = req.email_data
@@ -126,7 +126,7 @@ def handle_approval(req: ApprovalRequest):
     snapshot = graph.get_state(config)
     if not snapshot or not snapshot.next:
         # If no active checkpoint is found in SQLite, perform atomic fallback approval
-        conn = sqlite3.connect(get_db_path())
+        conn = get_db_connection()
         cursor = conn.cursor()
         cursor.execute("SELECT draft_reply, approval_token, sender, subject FROM emails WHERE id=?", (req.email_id,))
         row = cursor.fetchone()
@@ -176,6 +176,10 @@ def get_followups():
 
 # --- Google Workspace OAuth & Live Sync Routes ---
 
+class GoogleCredentialsForm(BaseModel):
+    client_id: str
+    client_secret: str
+
 @router.get("/auth/google/login")
 def google_login(redirect: bool = True):
     """Initiates Google OAuth 2.0 flow for live Gmail and Calendar access."""
@@ -185,7 +189,260 @@ def google_login(redirect: bool = True):
             return RedirectResponse(url=url)
         return {"authorization_url": url}
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        # User-friendly guidance modal when credentials are not yet configured in .env
+        html_setup_guide = f"""
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Connect Google Account — Kairo</title>
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <style>
+                :root {{
+                    --bg-dark: #071a1b;
+                    --bg-card: #0d282a;
+                    --border: #1a4448;
+                    --accent-teal: #14b8a6;
+                    --accent-gold: #f59e0b;
+                    --text-main: #f1f5f9;
+                    --text-muted: #94a3b8;
+                }}
+                * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+                body {{
+                    background: var(--bg-dark);
+                    color: var(--text-main);
+                    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                    padding: 24px 16px;
+                    line-height: 1.5;
+                }}
+                .container {{
+                    max-width: 520px;
+                    margin: 0 auto;
+                }}
+                .header {{
+                    text-align: center;
+                    margin-bottom: 24px;
+                }}
+                .header h2 {{
+                    font-size: 22px;
+                    margin-bottom: 6px;
+                    color: #fff;
+                }}
+                .header p {{
+                    font-size: 13px;
+                    color: var(--text-muted);
+                }}
+                .card {{
+                    background: var(--bg-card);
+                    border: 1px solid var(--border);
+                    border-radius: 12px;
+                    padding: 20px;
+                    margin-bottom: 18px;
+                }}
+                .card.highlight {{
+                    border-color: rgba(20, 184, 166, 0.4);
+                    background: linear-gradient(180deg, rgba(20, 184, 166, 0.08) 0%, var(--bg-card) 100%);
+                }}
+                .card h3 {{
+                    font-size: 16px;
+                    margin-bottom: 8px;
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    color: #fff;
+                }}
+                .card p {{
+                    font-size: 13px;
+                    color: var(--text-muted);
+                    margin-bottom: 16px;
+                }}
+                .btn {{
+                    display: block;
+                    width: 100%;
+                    text-align: center;
+                    padding: 12px 20px;
+                    border-radius: 8px;
+                    font-size: 14px;
+                    font-weight: 600;
+                    cursor: pointer;
+                    text-decoration: none;
+                    transition: all 0.2s;
+                    border: none;
+                }}
+                .btn-teal {{
+                    background: linear-gradient(135deg, #14b8a6, #0d9488);
+                    color: #fff;
+                }}
+                .btn-teal:hover {{
+                    background: #2dd4bf;
+                    color: #071a1b;
+                }}
+                .btn-gold {{
+                    background: var(--accent-gold);
+                    color: #071a1b;
+                }}
+                .step-list {{
+                    font-size: 12px;
+                    color: var(--text-muted);
+                    padding-left: 18px;
+                    margin-bottom: 14px;
+                }}
+                .step-list li {{
+                    margin-bottom: 6px;
+                }}
+                .code-box {{
+                    background: #041011;
+                    padding: 8px 12px;
+                    border-radius: 6px;
+                    font-family: monospace;
+                    font-size: 11px;
+                    color: var(--accent-gold);
+                    word-break: break-all;
+                    margin-bottom: 12px;
+                }}
+                .form-group {{
+                    margin-bottom: 12px;
+                }}
+                .form-group label {{
+                    display: block;
+                    font-size: 12px;
+                    margin-bottom: 4px;
+                    color: var(--text-muted);
+                }}
+                .form-group input {{
+                    width: 100%;
+                    padding: 8px 12px;
+                    background: #041011;
+                    border: 1px solid var(--border);
+                    border-radius: 6px;
+                    color: #fff;
+                    font-size: 12px;
+                }}
+            </style>
+        </head>
+        <body>
+            <div class="container">
+                <div class="header">
+                    <h2>Connect Google Account</h2>
+                    <p>Choose an instant demo account or connect your real Google Workspace</p>
+                </div>
+
+                <!-- Option 1: Instant Demo Account -->
+                <div class="card highlight">
+                    <h3>⚡ Instant Demo Mode (Recommended)</h3>
+                    <p>Connect immediately as a simulated Google user (<code>alex.founder@company.com</code>) to test live sync, inbox queueing, and all 9 AI behaviors without needing Google Cloud credentials.</p>
+                    <a href="/api/auth/google/demo-connect" class="btn btn-teal">
+                        Connect Demo Account (Instant)
+                    </a>
+                </div>
+
+                <!-- Option 2: Real Google OAuth Setup -->
+                <div class="card">
+                    <h3>🔐 Connect Real Gmail & Calendar</h3>
+                    <p>To connect your actual Google Account, configure OAuth 2.0 Client credentials:</p>
+                    <ol class="step-list">
+                        <li>Go to <a href="https://console.cloud.google.com/apis/credentials" target="_blank" style="color:var(--accent-teal);">Google Cloud Console</a> &gt; <strong>APIs &amp; Services</strong> &gt; <strong>Credentials</strong>.</li>
+                        <li>Create an <strong>OAuth Client ID</strong> (Web application).</li>
+                        <li>Add Authorized Redirect URI:</li>
+                    </ol>
+                    <div class="code-box">http://localhost:8000/api/auth/callback</div>
+
+                    <form action="/api/auth/google/save-credentials" method="POST">
+                        <div class="form-group">
+                            <label>Google Client ID:</label>
+                            <input type="text" name="client_id" placeholder="xxxx.apps.googleusercontent.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Google Client Secret:</label>
+                            <input type="password" name="client_secret" placeholder="GOCSPX-xxxx" required>
+                        </div>
+                        <button type="submit" class="btn btn-gold">Save Credentials &amp; Connect</button>
+                    </form>
+                </div>
+            </div>
+        </body>
+        </html>
+        """
+        return HTMLResponse(content=html_setup_guide)
+
+@router.get("/auth/google/demo-connect")
+@router.post("/auth/google/demo-connect")
+def google_demo_connect():
+    """Connects a simulated Google user for instant evaluation."""
+    from backend.app.tools.google_auth import connect_demo_user
+    user_info = connect_demo_user()
+    html_content = f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Kairo — Connected (Demo Mode)</title>
+        <style>
+            body {{
+                background: #071a1b;
+                color: #f1f5f9;
+                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                height: 100vh;
+                margin: 0;
+            }}
+            .card {{
+                background: #0d282a;
+                border: 1px solid #14b8a6;
+                padding: 2.5rem;
+                border-radius: 1rem;
+                text-align: center;
+                max-width: 420px;
+                box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+            }}
+            .badge {{
+                background: #042f2e;
+                color: #2dd4bf;
+                padding: 0.25rem 0.75rem;
+                border-radius: 9999px;
+                font-size: 0.875rem;
+                font-weight: 600;
+                display: inline-block;
+                margin-bottom: 1rem;
+                border: 1px solid #14b8a6;
+            }}
+            h2 {{ margin: 0 0 0.5rem 0; color: #fff; }}
+            p {{ color: #94a3b8; font-size: 0.95rem; margin-bottom: 1.5rem; }}
+        </style>
+    </head>
+    <body>
+        <div class="card">
+            <span class="badge">✓ Connected (Demo Mode)</span>
+            <h2>Welcome, {user_info.get('name', 'Alex (Founder)')}!</h2>
+            <p>Kairo is now connected as <strong>{user_info.get('email')}</strong>.</p>
+            <p style="color:#64748b; font-size: 0.85rem;">Closing window and updating Kairo side panel...</p>
+        </div>
+        <script>
+            if (window.opener) {{
+                window.opener.postMessage({{ type: "KAIRO_GOOGLE_AUTH_SUCCESS", user: {json.dumps(user_info)} }}, "*");
+                setTimeout(() => window.close(), 1200);
+            }} else {{
+                setTimeout(() => window.close(), 2000);
+            }}
+        </script>
+    </body>
+    </html>
+    """
+    return HTMLResponse(content=html_content)
+
+@router.post("/auth/google/save-credentials")
+async def save_credentials_route(request: Request):
+    """Saves Google OAuth Client ID and Secret and redirects to login."""
+    form_data = await request.form()
+    client_id = form_data.get("client_id", "").strip()
+    client_secret = form_data.get("client_secret", "").strip()
+
+    if not client_id or not client_secret:
+        raise HTTPException(status_code=400, detail="Missing Client ID or Secret.")
+
+    from backend.app.tools.google_auth import save_google_credentials
+    save_google_credentials(client_id, client_secret)
+    return RedirectResponse(url="/api/auth/google/login", status_code=303)
 
 @router.get("/auth/callback")
 def google_auth_callback(code: Optional[str] = None, state: Optional[str] = None, error: Optional[str] = None):

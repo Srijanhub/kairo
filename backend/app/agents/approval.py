@@ -1,10 +1,11 @@
 import time
+import uuid
 import sqlite3
 from typing import Dict, Any
 from langgraph.types import interrupt
 from backend.app.config import settings
 from backend.app.graph.state import AgentState
-from backend.app.memory.db import get_db_path
+from backend.app.memory.db import get_db_path, get_db_connection
 from backend.app.memory.vector_store import vector_store
 from backend.app.tools.mailer import generate_approval_token, send_approved_email
 
@@ -25,7 +26,7 @@ def approval_gate_node(state: AgentState) -> Dict[str, Any]:
     approval_token = generate_approval_token(email_id, draft)
 
     # Record pending approval in SQLite for UI sync
-    conn = sqlite3.connect(get_db_path())
+    conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute("""
         UPDATE emails 
@@ -91,7 +92,7 @@ def approval_gate_node(state: AgentState) -> Dict[str, Any]:
         status_db = "rejected"
 
     # Update SQLite audit record
-    conn = sqlite3.connect(get_db_path())
+    conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute("""
         UPDATE emails 
@@ -99,10 +100,10 @@ def approval_gate_node(state: AgentState) -> Dict[str, Any]:
         WHERE id=?
     """, (status_db, final_draft, time.time(), email_id))
     cursor.execute("""
-        INSERT INTO approval_audit (id, email_id, action, original_draft, final_draft, timestamp, user_feedback)
+        INSERT OR REPLACE INTO approval_audit (id, email_id, action, original_draft, final_draft, timestamp, user_feedback)
         VALUES (?, ?, ?, ?, ?, ?, ?)
     """, (
-        f"audit-{int(time.time())}",
+        f"audit-{int(time.time()*1000)}-{uuid.uuid4().hex[:6]}",
         email_id,
         action,
         draft,

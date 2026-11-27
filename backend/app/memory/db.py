@@ -8,10 +8,19 @@ def get_db_path() -> str:
     os.makedirs(os.path.dirname(settings.SQLITE_DB_PATH), exist_ok=True)
     return settings.SQLITE_DB_PATH
 
+def get_db_connection(timeout: float = 30.0, check_same_thread: bool = True) -> sqlite3.Connection:
+    """Returns a SQLite connection configured with WAL mode and generous busy timeout."""
+    conn = sqlite3.connect(get_db_path(), timeout=timeout, check_same_thread=check_same_thread)
+    try:
+        conn.execute("PRAGMA journal_mode=WAL;")
+        conn.execute("PRAGMA busy_timeout=30000;")
+    except Exception:
+        pass
+    return conn
+
 def init_db():
     """Synchronous database initialization for setup and scripts."""
-    db_path = get_db_path()
-    conn = sqlite3.connect(db_path)
+    conn = get_db_connection()
     cursor = conn.cursor()
 
     cursor.execute("""

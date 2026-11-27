@@ -18,7 +18,7 @@ from google.oauth2.credentials import Credentials
 from google.auth.transport.requests import Request
 import googleapiclient.discovery
 from backend.app.config import settings
-from backend.app.memory.db import get_db_path
+from backend.app.memory.db import get_db_path, get_db_connection
 
 SCOPES = [
     "openid",
@@ -30,7 +30,7 @@ SCOPES = [
 
 def init_tokens_table():
     """Initializes the google_tokens and oauth_states storage tables in SQLite."""
-    conn = sqlite3.connect(get_db_path())
+    conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS google_tokens (
@@ -129,7 +129,7 @@ def exchange_code_for_tokens(code: str, state: Optional[str] = None) -> Dict[str
     picture = user_info.get("picture", "")
 
     # Save to SQLite
-    conn = sqlite3.connect(get_db_path())
+    conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute("""
         INSERT OR REPLACE INTO google_tokens 
@@ -161,7 +161,7 @@ def exchange_code_for_tokens(code: str, state: Optional[str] = None) -> Dict[str
 def get_active_credentials() -> Optional[Credentials]:
     """Retrieves and auto-refreshes active credentials for the primary user."""
     init_tokens_table()
-    conn = sqlite3.connect(get_db_path())
+    conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute("""
         SELECT email, access_token, refresh_token, token_uri, client_id, client_secret, scopes, expiry
@@ -176,7 +176,14 @@ def get_active_credentials() -> Optional[Credentials]:
         return None
 
     email, token, refresh_token, token_uri, client_id, client_secret, scopes_json, expiry = row
-    scopes = json.loads(scopes_json) if scopes_json else SCOPES
+    if token == "demo_mock_access_token":
+        # Simulated demo account: return None to allow service fallback
+        return None
+
+    try:
+        scopes = json.loads(scopes_json) if scopes_json else SCOPES
+    except Exception:
+        scopes = SCOPES
 
     creds = Credentials(
         token=token,
@@ -210,7 +217,7 @@ def get_active_credentials() -> Optional[Credentials]:
 def get_auth_status() -> Dict[str, Any]:
     """Returns the current live authentication status for UI display."""
     init_tokens_table()
-    conn = sqlite3.connect(get_db_path())
+    conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute("""
         SELECT email, name, picture, updated_at
@@ -239,8 +246,71 @@ def get_auth_status() -> Dict[str, Any]:
 def logout_user():
     """Clears stored Google tokens."""
     init_tokens_table()
-    conn = sqlite3.connect(get_db_path())
+    conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute("DELETE FROM google_tokens")
     conn.commit()
     conn.close()
+
+def connect_demo_user() -> Dict[str, Any]:
+    """Establishes an instant simulated Google session for offline demo testing."""
+    init_tokens_table()
+    user_info = {
+        "email": "alex.founder@company.com",
+        "name": "Alex (Founder)",
+        "picture": "https://ui-avatars.com/api/?name=Alex+Founder&background=14b8a6&color=fff"
+    }
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute("""
+        INSERT OR REPLACE INTO google_tokens 
+        (email, name, picture, access_token, refresh_token, token_uri, client_id, client_secret, scopes, expiry, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """, (
+        user_info["email"],
+        user_info["name"],
+        user_info["picture"],
+        "demo_mock_access_token",
+        "demo_mock_refresh_token",
+        "https://oauth2.googleapis.com/token",
+        "demo_client_id",
+        "demo_client_secret",
+        json.dumps(SCOPES),
+        None,
+        time.time()
+    ))
+    conn.commit()
+    conn.close()
+    return user_info
+
+def save_google_credentials(client_id: str, client_secret: str):
+    """Saves Google OAuth client ID and secret into .env and updates in-memory settings."""
+    env_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../.env"))
+    lines = []
+    if os.path.exists(env_path):
+        with open(env_path, "r", encoding="utf-8") as f:
+            lines = f.readlines()
+
+    id_found = False
+    secret_found = False
+    new_lines = []
+    for line in lines:
+        if line.startswith("GOOGLE_CLIENT_ID="):
+            new_lines.append(f"GOOGLE_CLIENT_ID={client_id.strip()}\n")
+            id_found = True
+        elif line.startswith("GOOGLE_CLIENT_SECRET="):
+            new_lines.append(f"GOOGLE_CLIENT_SECRET={client_secret.strip()}\n")
+            secret_found = True
+        else:
+            new_lines.append(line)
+
+    if not id_found:
+        new_lines.append(f"GOOGLE_CLIENT_ID={client_id.strip()}\n")
+    if not secret_found:
+        new_lines.append(f"GOOGLE_CLIENT_SECRET={client_secret.strip()}\n")
+
+    with open(env_path, "w", encoding="utf-8") as f:
+        f.writelines(new_lines)
+
+    settings.GOOGLE_CLIENT_ID = client_id.strip()
+    settings.GOOGLE_CLIENT_SECRET = client_secret.strip()

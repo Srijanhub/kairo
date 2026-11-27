@@ -12,7 +12,7 @@ from datetime import datetime, timedelta, timezone
 from typing import List, Dict, Any, Optional
 import googleapiclient.discovery
 from backend.app.tools.google_auth import get_active_credentials
-from backend.app.memory.db import get_db_path
+from backend.app.memory.db import get_db_path, get_db_connection
 
 def get_gmail_service():
     """Builds authorized Gmail API service instance."""
@@ -35,6 +35,35 @@ def sync_live_gmail_inbox(max_results: int = 10) -> List[Dict[str, Any]]:
     """
     service = get_gmail_service()
     if not service:
+        from backend.app.tools.google_auth import get_auth_status
+        auth = get_auth_status()
+        if auth.get("authenticated"):
+            # Simulated demo account: Sync from pre-seeded fixture emails
+            from backend.app.memory.db import init_db
+            init_db()
+            import json, os
+            fixtures_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../fixtures/emails.json"))
+            if os.path.exists(fixtures_path):
+                with open(fixtures_path, "r", encoding="utf-8") as f:
+                    emails = json.load(f)[:max_results]
+                conn = get_db_connection()
+                cursor = conn.cursor()
+                now = datetime.now(timezone.utc).isoformat()
+                synced = []
+                for em in emails:
+                    cursor.execute("""
+                        INSERT OR REPLACE INTO emails (
+                            id, thread_id, sender, sender_name, recipient, subject, body, date, priority, category, status, updated_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """, (
+                        em["id"], em.get("thread_id", em["id"]), em["sender"], em.get("sender_name", ""),
+                        em.get("recipient", auth.get("email", "alex@kairo.ai")), em["subject"], em["body"],
+                        em["date"], em.get("priority", 3), em.get("category", "Inbox"), "unread", now
+                    ))
+                    synced.append(em)
+                conn.commit()
+                conn.close()
+                return synced
         raise PermissionError("Not authenticated with Google. Please log in via OAuth.")
 
     # Query unread messages in primary inbox
@@ -47,7 +76,7 @@ def sync_live_gmail_inbox(max_results: int = 10) -> List[Dict[str, Any]]:
     messages = results.get("messages", [])
     synced_emails = []
 
-    conn = sqlite3.connect(get_db_path())
+    conn = get_db_connection()
     cursor = conn.cursor()
 
     for msg_meta in messages:

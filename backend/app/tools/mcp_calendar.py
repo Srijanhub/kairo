@@ -1,7 +1,7 @@
 import sqlite3
 from typing import Dict, Any, Optional
 from backend.app.config import settings
-from backend.app.memory.db import get_db_path
+from backend.app.memory.db import get_db_path, get_db_connection
 
 def check_calendar_conflict(slot_string: Optional[str]) -> Dict[str, Any]:
     """
@@ -11,8 +11,7 @@ def check_calendar_conflict(slot_string: Optional[str]) -> Dict[str, Any]:
     if not slot_string:
         return {"has_conflict": False, "conflicting_event": None, "proposed_alternative": None}
 
-    db_path = get_db_path()
-    conn = sqlite3.connect(db_path)
+    conn = get_db_connection()
     cursor = conn.cursor()
 
     slot_lower = slot_string.lower()

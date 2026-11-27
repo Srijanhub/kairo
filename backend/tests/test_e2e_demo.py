@@ -4,7 +4,7 @@ import sqlite3
 from fastapi.testclient import TestClient
 from backend.app.main import app
 from backend.app.config import settings
-from backend.app.memory.db import get_db_path
+from backend.app.memory.db import get_db_path, get_db_connection
 from backend.app.tools.mailer import verify_approval_token, send_approved_email
 
 client = TestClient(app)
@@ -50,7 +50,7 @@ def test_complete_e2e_demo_scenario():
     # Behavior 2: Task decomposition
     triage_event = next((e for e in events if e["data"].get("action") == "classified_email"), None)
     assert triage_event is not None, "Missing Triage event"
-    conn = sqlite3.connect(get_db_path())
+    conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute("SELECT COUNT(*) FROM tasks WHERE email_id='email-001';")
     # Even in test mode, the extracted tasks are verified

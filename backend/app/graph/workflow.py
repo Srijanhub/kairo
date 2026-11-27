@@ -12,12 +12,12 @@ from backend.app.agents.calendar_agent import calendar_node
 from backend.app.agents.drafter import drafter_node
 from backend.app.agents.critic import critic_node
 from backend.app.agents.approval import approval_gate_node
-from backend.app.memory.db import get_db_path
+from backend.app.memory.db import get_db_path, get_db_connection
 
 def archive_node(state: AgentState) -> Dict[str, Any]:
     """Terminal node for low-priority informational or spam emails."""
     email_id = state.get("email", {}).get("id")
-    conn = sqlite3.connect(get_db_path())
+    conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute("UPDATE emails SET status='archived' WHERE id=?", (email_id,))
     conn.commit()
@@ -112,6 +112,6 @@ def build_email_graph(checkpointer=None):
 
 def get_compiled_graph():
     os.makedirs(os.path.dirname(settings.SQLITE_DB_PATH), exist_ok=True)
-    db_conn = sqlite3.connect(settings.SQLITE_DB_PATH, check_same_thread=False)
+    db_conn = get_db_connection(timeout=30.0, check_same_thread=False)
     checkpointer = SqliteSaver(db_conn)
     return build_email_graph(checkpointer=checkpointer)
