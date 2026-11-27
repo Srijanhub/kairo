@@ -237,7 +237,16 @@ function handleAgentEvent(event, data) {
     badge.style.display = "inline";
     badge.innerText = "1";
   } else if (event === "agent_start") {
-    addTimelineNode(data.agent || "Agent", "Node Transition", data.action || data.message || "Working...", "default");
+    if (data.agent === "Triage & Classifier" && data.details) {
+      const d = data.details;
+      let extra = `<b>Priority:</b> ${d.priority ? d.priority.toUpperCase() : ''} (Urgency: ${d.urgency}/5) · <b>Category:</b> ${d.category || 'General'}`;
+      if (d.summary_tldr) extra += `<br><b>Summary:</b> ${d.summary_tldr}`;
+      if (d.key_points) extra += `<br><b>Key Points:</b> ${d.key_points}`;
+      if (d.tasks_extracted) extra += `<br><b>Extracted Obligations:</b> ${d.tasks_extracted} task(s) synchronized to Follow-ups`;
+      addTimelineNode("Triage & Classifier", "Categorization, Summary & Task Extraction", extra, "highlight");
+    } else {
+      addTimelineNode(data.agent || "Agent", "Node Transition", data.action || data.message || "Working...", "default");
+    }
   }
 }
 

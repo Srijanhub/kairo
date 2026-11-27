@@ -28,8 +28,8 @@ class Settings(BaseSettings):
     CRITIC_PASS_THRESHOLD: int = 85
     MAX_CRITIC_ROUNDS: int = 2
     
-    # Mode
-    DEMO_MODE: bool = True
+    # Mode: False enables live production LLM & Gmail actions whenever keys are configured
+    DEMO_MODE: bool = False
 
     class Config:
         env_file = ".env"
