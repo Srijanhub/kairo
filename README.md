@@ -11,6 +11,10 @@
 
 ---
 
+[![Architecture diagram of trideep091/kairo](https://gitdiagram.com/trideep091/kairo/diagram.png)](https://gitdiagram.com/trideep091/kairo?utm_source=readme&utm_medium=picture)
+
+----
+
 ## 🎯 The 9 Agentic Behaviors Demonstrated
 
 | # | Behavior | How Kairo Executes It |
