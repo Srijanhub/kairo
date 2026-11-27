@@ -454,6 +454,13 @@ def google_auth_callback(code: Optional[str] = None, state: Optional[str] = None
 
     try:
         user_info = exchange_code_for_tokens(code, state=state)
+
+        # Automatically sync initial inbox emails from live Gmail upon connection
+        try:
+            sync_live_gmail_inbox(max_results=15)
+        except Exception as sync_err:
+            print(f"[OAuth Callback] Auto-sync notice: {sync_err}")
+
         html_content = f"""
         <!DOCTYPE html>
         <html>

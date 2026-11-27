@@ -420,8 +420,8 @@
   <!-- TAB 1: LIVE AGENT TRACE (THE JUDGE DEMO EXPERIENCE) -->
   <div id="tab-trace" class="tab-content active">
     <div class="trace-hero-header">
-      <div class="trace-title" id="active-email-subject">Urgent: Q4 Board Review reschedule & slide deck review</div>
-      <div class="trace-meta">Sender: <b style="color: #fff;" id="active-email-sender">Sarah Jenkins (Vanguard Ventures)</b></div>
+      <div class="trace-title" id="active-email-subject">Select an email or click Sync Live Gmail</div>
+      <div class="trace-meta">Sender: <b style="color: #fff;" id="active-email-sender">Google Workspace Ready</b></div>
       <div style="margin-top: 8px;">
         <button class="btn btn-approve" id="analyze-btn" style="padding: 6px 12px; font-size: 12px; width: auto;">
           ⚡ Run Multi-Agent DAG
@@ -433,8 +433,8 @@
       <div class="trace-node">
         <div class="trace-dot"></div>
         <div class="trace-card">
-          <div class="trace-agent">Supervisor (Orchestrator) <span>DAG Init</span></div>
-          <div class="trace-action">Awaiting email ingestion trigger... Click "Run Multi-Agent DAG" to start stream.</div>
+          <div class="trace-agent">Supervisor (Orchestrator) <span>Ready</span></div>
+          <div class="trace-action">Select an email from the Inbox tab or open an email in Gmail, then click "⚡ Run Multi-Agent DAG".</div>
         </div>
       </div>
     </div>
@@ -445,24 +445,17 @@
     <div class="approval-container">
       <div class="approval-header">
         <div class="approval-title">Code-Enforced Human Approval</div>
-        <span class="score-badge" id="critic-score-badge">Critic Score: 100/100</span>
+        <span class="score-badge" id="critic-score-badge" style="display: none;">Critic Score: --</span>
       </div>
 
-      <div class="conflict-banner" id="conflict-alert-box">
-        <b>⚠️ Calendar Hold Resolved:</b> Detected Thursday 2:00 PM conflict with Executive 1:1. Autonomous re-plan counter-proposed <b>Friday at 10:00 AM</b>.
-      </div>
+      <div class="conflict-banner" id="conflict-alert-box" style="display: none;"></div>
 
       <div class="draft-label">
         <span>Staged Executive Reply (Unslop Compliant)</span>
         <span style="color: var(--accent-gold); font-size: 11px;">2-4 Sentences · No Fluff</span>
       </div>
 
-      <textarea class="draft-textarea" id="approval-draft-input">Sarah,
-
-I have a scheduling conflict Thursday at 2:00 PM, but I can do Friday at 10:00 AM. I've reviewed the draft pitch deck and confirmed our Q4 net retention rate is locked in at 118% well before Wednesday 5 PM.
-
-Best,
-Alex</textarea>
+      <textarea class="draft-textarea" id="approval-draft-input" placeholder="Awaiting multi-agent synthesis... Click '⚡ Run Multi-Agent DAG' to generate executive response draft."></textarea>
 
       <div class="btn-row">
         <button class="btn btn-approve" id="approve-send-btn">

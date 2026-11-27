@@ -66,7 +66,7 @@ def sync_live_gmail_inbox(max_results: int = 10) -> List[Dict[str, Any]]:
                 return synced
         raise PermissionError("Not authenticated with Google. Please log in via OAuth.")
 
-    # Query unread messages in primary inbox
+    # Query unread messages in primary inbox (fallback to latest inbox messages if 0 unread)
     results = service.users().messages().list(
         userId="me",
         q="is:unread in:inbox",
@@ -74,10 +74,22 @@ def sync_live_gmail_inbox(max_results: int = 10) -> List[Dict[str, Any]]:
     ).execute()
 
     messages = results.get("messages", [])
+    if not messages:
+        results = service.users().messages().list(
+            userId="me",
+            q="in:inbox",
+            maxResults=max_results
+        ).execute()
+        messages = results.get("messages", [])
+
     synced_emails = []
 
     conn = get_db_connection()
     cursor = conn.cursor()
+
+    # Clear synthetic demo fixtures once real Gmail sync succeeds
+    if messages:
+        cursor.execute("DELETE FROM emails WHERE id LIKE 'email-%'")
 
     for msg_meta in messages:
         msg_id = msg_meta["id"]

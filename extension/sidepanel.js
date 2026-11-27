@@ -7,13 +7,7 @@
 const DEFAULT_URL = "https://kairo-wy6s.onrender.com";
 let activeBackendUrl = DEFAULT_URL;
 
-let currentActiveEmail = {
-  id: "email-001",
-  subject: "Urgent: Q4 Board Review reschedule & slide deck review",
-  sender: "s.jenkins@vanguard-ventures.com",
-  sender_name: "Sarah Jenkins",
-  body: "Hi Alex,\n\nGiven the recent Q4 numbers, we need to push our Board Review meeting from Wednesday to Thursday at 2:00 PM. Please confirm if that slot works on your calendar.\n\nAlso, can you review the latest pitch deck draft attached and verify our net retention metrics before the call? We need these numbers locked down by Wednesday 5 PM.\n\nThanks,\nSarah"
-};
+let currentActiveEmail = null;
 
 let currentApprovalToken = "";
 
@@ -41,10 +35,23 @@ async function initSidePanel() {
     currentActiveEmail = kairo_active_email;
   }
 
+  // Also query active tab in case the user currently has an email open in Gmail
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (tab && tab.id) {
+      chrome.tabs.sendMessage(tab.id, { action: "GET_CURRENT_EMAIL" }, (response) => {
+        if (!chrome.runtime.lastError && response && response.success && response.email) {
+          currentActiveEmail = response.email;
+          updateActiveEmailHeader();
+        }
+      });
+    }
+  } catch (e) {}
+
   updateActiveEmailHeader();
-  loadInboxQueue();
+  await checkGoogleAuthStatus();
+  await loadInboxQueue();
   loadFollowups();
-  checkGoogleAuthStatus();
 
   // Ping health
   try {
@@ -68,6 +75,16 @@ async function checkGoogleAuthStatus() {
     if (data.authenticated && data.email) {
       btnText.innerText = `🟢 ${data.email.split('@')[0]}`;
       btnText.title = `Connected as ${data.email}`;
+
+      // Auto-sync inbox in background to populate real emails
+      fetch(`${activeBackendUrl}/api/gmail/sync`, { method: "POST" })
+        .then(r => r.json())
+        .then(syncData => {
+          if (syncData && syncData.synced_count > 0) {
+            loadInboxQueue();
+          }
+        })
+        .catch(() => {});
     } else {
       btnText.innerText = "🔑 Connect Google";
       btnText.title = "Click to authenticate your Google Account for live Gmail & Calendar";
@@ -78,12 +95,35 @@ async function checkGoogleAuthStatus() {
 }
 
 function updateActiveEmailHeader() {
-  document.getElementById("active-email-subject").innerText = currentActiveEmail.subject || "No Subject";
-  document.getElementById("active-email-sender").innerText = `${currentActiveEmail.sender_name || ''} (${currentActiveEmail.sender || ''})`;
+  const subjEl = document.getElementById("active-email-subject");
+  const senderEl = document.getElementById("active-email-sender");
+  if (!currentActiveEmail) {
+    if (subjEl) subjEl.innerText = "Select an email from Inbox to begin";
+    if (senderEl) senderEl.innerText = "Google Workspace Ready";
+    return;
+  }
+  if (subjEl) subjEl.innerText = currentActiveEmail.subject || "No Subject";
+  if (senderEl) senderEl.innerText = `${currentActiveEmail.sender_name || ''} (${currentActiveEmail.sender || ''})`;
 }
 
 // 3. Live SSE Streaming of LangGraph Multi-Agent Execution
 async function startAgentStream() {
+  if (!currentActiveEmail) {
+    alert("Please select an email from the Inbox tab or open an email in Gmail first.");
+    return;
+  }
+
+  // Clear previous draft and conflict banner
+  const draftInput = document.getElementById("approval-draft-input");
+  if (draftInput) draftInput.value = "";
+  const conflictBox = document.getElementById("conflict-alert-box");
+  if (conflictBox) {
+    conflictBox.style.display = "none";
+    conflictBox.innerHTML = "";
+  }
+  const criticBadge = document.getElementById("critic-score-badge");
+  if (criticBadge) criticBadge.style.display = "none";
+
   const timeline = document.getElementById("timeline-container");
   timeline.innerHTML = ""; // Clear existing trace
 
@@ -150,6 +190,13 @@ function handleAgentEvent(event, data) {
       data.autonomous_action || `Inspected schedule for slot: ${data.slot}`,
       data.conflict_with ? "danger" : "default"
     );
+    if (data.conflict_with || data.has_conflict) {
+      const conflictBox = document.getElementById("conflict-alert-box");
+      if (conflictBox) {
+        conflictBox.style.display = "block";
+        conflictBox.innerHTML = `<b>⚠️ Calendar Conflict Detected:</b> Overlap with ${data.conflict_with || 'scheduled hold'}. Autonomous counter-proposal prepared.`;
+      }
+    }
   } else if (event === "conflict_replan") {
     addTimelineNode(
       "Supervisor (Orchestrator)",
@@ -157,6 +204,11 @@ function handleAgentEvent(event, data) {
       `${data.trigger}. ${data.replan_strategy}`,
       "highlight"
     );
+    const conflictBox = document.getElementById("conflict-alert-box");
+    if (conflictBox) {
+      conflictBox.style.display = "block";
+      conflictBox.innerHTML = `<b>⚠️ Calendar Hold Resolved:</b> ${data.trigger || ''} — <b>${data.replan_strategy || ''}</b>`;
+    }
   } else if (event === "critic_score") {
     addTimelineNode(
       "Critic & Reflection",
@@ -164,6 +216,11 @@ function handleAgentEvent(event, data) {
       `Rubric Audit: Unslop Cleanliness (${data.rubric_breakdown.unslop_cleanliness}/30), Brevity (${data.rubric_breakdown.brevity_adherence}/25), Conflict Resolution (${data.rubric_breakdown.conflict_resolution}/25). Feedback: ${data.evaluator_feedback}`,
       data.passed ? "default" : "danger"
     );
+    const criticBadge = document.getElementById("critic-score-badge");
+    if (criticBadge) {
+      criticBadge.style.display = "inline-block";
+      criticBadge.innerText = `Critic Score: ${data.score}/100`;
+    }
   } else if (event === "approval_required") {
     currentApprovalToken = data.approval_token || "";
     document.getElementById("approval-draft-input").value = data.draft || "";
@@ -272,10 +329,22 @@ async function loadInboxQueue() {
     const data = await res.json();
     const emails = data.emails || [];
 
+    // Automatically select first email if none currently active
+    if (emails.length > 0 && !currentActiveEmail) {
+      currentActiveEmail = emails[0];
+      updateActiveEmailHeader();
+    }
+
+    if (emails.length === 0) {
+      container.innerHTML = `<div style="color: var(--text-muted); font-size: 12px; padding: 12px;">Inbox is empty. Click <b>🔄 Sync Live Gmail</b> above to pull your latest emails!</div>`;
+      return;
+    }
+
     container.innerHTML = "";
     emails.forEach(email => {
+      const isSelected = currentActiveEmail && email.id === currentActiveEmail.id;
       const item = document.createElement("div");
-      item.className = `inbox-item ${email.id === currentActiveEmail.id ? 'active' : ''}`;
+      item.className = `inbox-item ${isSelected ? 'active' : ''}`;
       
       let priorityBadge = "";
       if (email.priority >= 5) priorityBadge = `<span style="color: #f59e0b; font-size: 11px; font-weight: 700;">VIP 🔥</span>`;
